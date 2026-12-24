@@ -1,9 +1,9 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "datum": "2026-12-24",
   "datei": "Sicherheitssoftware_Zoo_Basel.html",
-  "sha256": "abbde2603165deef6d51b7dd83de9aaad154a39217a90b854e0b983d6c1bfc90",
+  "sha256": "d8a8b2551935ab7dc82bc41a6fbc10031be9e379db0fd2eb1e5254dcc3c1dac0",
   "notizen": [
-    "Korrektur: Die Prüfung der neuen Version vor der Installation funktioniert jetzt auch mit der Sicherheitsrichtlinie der App."
+    "Korrektur: Nach einem Update startet sauber die neue Version, ohne Reste der bisherigen Oberfläche."
   ]
 }

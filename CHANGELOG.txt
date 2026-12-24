@@ -1,5 +1,8 @@
 Änderungen der Sicherheitssoftware Zoo Basel
 
+## 1.0.2
+- Korrektur: Nach einem Update startet sauber die neue Version, ohne Reste der bisherigen Oberfläche.
+
 ## 1.0.1
 - Korrektur: Die Prüfung der neuen Version vor der Installation funktioniert jetzt auch mit der Sicherheitsrichtlinie der App.
 

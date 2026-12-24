@@ -95,15 +95,15 @@ def js_str(s):
     return json.dumps(s, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
 
 
-UPDATE_UI = ('<script>UPDATER_OK=1;window.addEventListener("load",function(){setTimeout(function(){try{UPDATER.ok()}catch(e){}},2500)});'
-             'var U=document.getElementById("zbUpd");'
-             'function zbUpdMsg(t){var s=U.querySelector("small");if(s)s.textContent=t}'
-             'function showUpd(j){if(!U)return;U.innerHTML="";var d=document.createElement("div"),b=document.createElement("button"),x=document.createElement("button");'
+UPDATE_UI = ('<script>(function(){if(window.__UPDATING&&(window.__UPDATING!==APP_VERSION||window.__ZB_UI))return;window.__ZB_UI=1;window.addEventListener("load",function(){setTimeout(function(){try{UPDATER.ok()}catch(e){}},2500)});'
+             'function zbEl(){return document.getElementById("zbUpd")}function zbMsg(t){var U=zbEl(),s=U&&U.querySelector("small");if(s)s.textContent=t}'
+             
+             'function showUpd(j){var U=zbEl();if(!U)return;U.innerHTML="";var d=document.createElement("div"),b=document.createElement("button"),x=document.createElement("button");'
              'd.innerHTML="<b></b><small></small>";d.querySelector("b").textContent="Version "+j.version+" verfügbar";'
              'd.querySelector("small").textContent="Installiert: "+UPDATER.ver()+" · neu vom "+j.datum;'
              'b.textContent="Jetzt installieren";'
              'b.onclick=function(){b.disabled=true;b.textContent="Wird geladen …";'
-             'UPDATER.check().then(function(nj){return UPDATER.install(nj)}).catch(function(e){b.disabled=false;b.textContent="Jetzt installieren";zbUpdMsg("Update fehlgeschlagen: "+(e&&e.message||e))})};'
+             'UPDATER.check().then(function(nj){return UPDATER.install(nj)}).catch(function(e){b.disabled=false;b.textContent="Jetzt installieren";zbMsg("Update fehlgeschlagen: "+(e&&e.message||e))})};'
              'x.className="x";x.textContent="\u00d7";x.title="Schliessen";x.onclick=function(){U.classList.remove("show");try{localStorage.setItem("zb_sw_updshown",j.version)}catch(e){}};'
              'U.append(d,b,x);U.classList.add("show")}'
              'function autoUpd(){try{if(!UPDATER.autoEnabled())return;if(Date.now()-UPDATER.lastCheck()<20*3600e3)return;'
@@ -111,7 +111,7 @@ UPDATE_UI = ('<script>UPDATER_OK=1;window.addEventListener("load",function(){set
              'setTimeout(autoUpd,1500);'
              'window.addEventListener("message",function(e){var d=e.data;if(d&&typeof d==="object"&&d.type==="zoo-check-update"){'
              'UPDATER.check().then(function(j){if(j.neu)showUpd(j);else alert("Die Sicherheitssoftware ist auf dem neuesten Stand (Installiert: "+UPDATER.ver()+" · Datei: "+UPDATER.fileVer()+").")}).catch(function(err){alert(err&&err.message||String(err))})}});'
-             '</script>')
+             '})();</script>')
 
 shell_css = ('html,body{margin:0;height:100%;background:#063f3d;overflow:hidden}'
              'iframe.mod{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f2f6f3;visibility:hidden}'
@@ -134,9 +134,16 @@ shell_css = ('html,body{margin:0;height:100%;background:#063f3d;overflow:hidden}
 
 shell_js = (
     '(function(){'
+    'if(window.__UPDATING&&(window.__UPDATING!==APP_VERSION||window.__ZB_STARTED))return;window.__ZB_STARTED=1;'
+    'var me=document.currentScript,own=[];for(var el=me&&me.previousElementSibling;el&&(el.id==="stage"||el.id==="splash"||el.id==="zbUpd");el=el.previousElementSibling)own.push(el);'
+    'var dup=document.querySelectorAll("#stage,#splash,#zbUpd"),seen={};'
+    'for(var di=0;di<dup.length;di++){var dd=dup[di];if(own.length?own.indexOf(dd)<0:seen[dd.id]){dd.remove()}else{seen[dd.id]=1}}'
+    'var ownStage=null;for(var oi=0;oi<own.length;oi++){if(own[oi].id==="stage")ownStage=own[oi]}'
+    'var stage=ownStage||document.getElementById("stage"),splash=document.getElementById("splash");'
+
     'var D={asgs:' + js_str(asgs) + ',bu:' + js_str(bu) + '};'
     'var cur="' + DEFAULT + '";try{var s=localStorage.getItem("zoo-module");if(s==="asgs"||s==="bu")cur=s}catch(e){}'
-    'var stage=document.getElementById("stage"),splash=document.getElementById("splash"),frames={},left=2,done=false;'
+    'var frames={},left=2,done=false;'
     'function hideSplash(){if(done)return;done=true;if(splash){splash.style.opacity="0";setTimeout(function(){splash&&splash.remove()},260)}}'
     'function loaded(){left--;if(left<=0)hideSplash()}'
     'function make(k,title){var f=document.createElement("iframe");f.className="mod";f.id="m-"+k;f.title=title;f.setAttribute("aria-hidden","true");'
@@ -158,6 +165,8 @@ shell_js = (
     'make("asgs","Modul Meldungen & Massnahmen");make("bu","Modul Ereignisprotokoll Berufsunfälle");'
     'switchModule(cur);frames.asgs.srcdoc=D.asgs;frames.bu.srcdoc=D.bu;'
     'setTimeout(hideSplash,5000);'
+    'window.addEventListener("load",function(){var all=document.querySelectorAll("#stage,#splash,#zbUpd"),ownU=document.getElementById("zbUpd");'
+    'for(var li=0;li<all.length;li++){var le=all[li];if(le!==stage&&le!==splash&&le!==ownU)le.remove()}});'
     '})();')
 
 es = lambda t: t.replace('</script', '<\\/script').replace('<!--', '<\\!--')
@@ -167,7 +176,7 @@ update_js = update_js.replace('</script', '<\\/script').replace('<!--', '<\\!--'
 shell = ('<!doctype html><!-- zb_sw_state_v1 --><html lang="de-CH"><head><meta charset="utf-8">'
          '<meta name="zb-version" content="' + VER.APP_VERSION + '">'
          '<meta name="zb-datum" content="' + VER.APP_DATUM + '">'
-         '<script>const APP_VERSION=' + js_str(VER.APP_VERSION) + ';' + update_js + '</script>'
+         '<script>var APP_VERSION=' + js_str(VER.APP_VERSION) + ';' + update_js + '</script>'
          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'unsafe-eval\'; style-src \'unsafe-inline\'; img-src data:; '
          'frame-src \'self\' data: blob:; connect-src \'self\' file: https://raw.githubusercontent.com; base-uri \'none\'; form-action \'none\'; object-src \'none\'">'
          '<meta name="viewport" content="width=device-width,initial-scale=1">'
