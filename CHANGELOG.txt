@@ -1,5 +1,8 @@
 Änderungen der Sicherheitssoftware Zoo Basel
 
+## 1.0.1
+- Korrektur: Die Prüfung der neuen Version vor der Installation funktioniert jetzt auch mit der Sicherheitsrichtlinie der App.
+
 ## 1.0.0
 - Erste GitHub-Version mit Update-Funktion (Automatische Prüfung höchstens einmal pro Tag, Knopf «Jetzt installieren»).
 - Das Tool enthält keine Daten mehr: Alle Inhalte stehen ausschliesslich in der Excel-Datei «Ereignisse+Meldungen».

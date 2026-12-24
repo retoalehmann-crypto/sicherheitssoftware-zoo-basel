@@ -168,7 +168,7 @@ shell = ('<!doctype html><!-- zb_sw_state_v1 --><html lang="de-CH"><head><meta c
          '<meta name="zb-version" content="' + VER.APP_VERSION + '">'
          '<meta name="zb-datum" content="' + VER.APP_DATUM + '">'
          '<script>const APP_VERSION=' + js_str(VER.APP_VERSION) + ';' + update_js + '</script>'
-         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; '
+         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'unsafe-eval\'; style-src \'unsafe-inline\'; img-src data:; '
          'frame-src \'self\' data: blob:; connect-src \'self\' file: https://raw.githubusercontent.com; base-uri \'none\'; form-action \'none\'; object-src \'none\'">'
          '<meta name="viewport" content="width=device-width,initial-scale=1">'
          '<meta name="theme-color" content="#063f3d">'
