@@ -43,7 +43,7 @@ Benötigt Python 3 für die Build-Skripte.
 |---|---|
 | `Sicherheitssoftware_Zoo_Basel.html` | Fertige Anwendung (wird von den Tools geladen) |
 | `version.json` | Aktuelle Version mit Datum, Prüfsumme und Änderungen |
-| `update.js` | Update-Funktion (GitHub-Abruf, Prüfsumme, Installation, Wiederherstellung) |
+| `src/build/update.js` | Update-Funktion (GitHub-Abruf, Prüfsumme, Installation, Wiederherstellung) |
 | `lib/lz-string.min.js` | Kompression der gespeicherten Version (MIT-Lizenz) |
 | `src/build/combined.py` | Baut die gemeinsame App aus den beiden Modulen |
 | `src/build/build.py`, `asgs_base.js`, `report.js`, `archive.js` | Modul Meldungen & Massnahmen |
