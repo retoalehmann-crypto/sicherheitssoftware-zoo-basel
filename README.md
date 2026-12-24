@@ -11,6 +11,14 @@ Lokale Anwendung für die Arbeitssicherheit Zoo Basel mit zwei Modulen: **Meldun
 
 Die Erlaubnis für die verbundene Datei speichert der Browser je Rechner. Muss man den Browser-Speicher leeren oder wechselt man das Gerät, genügt es, die Excel-Datei einmal neu auszuwählen; es gehen dabei keine Daten verloren.
 
+## Version und Update-Prüfung
+
+Die laufende Version steht in der Seitenleiste beider Module unten links («Version 1.0.7») sowie in der Fusszeile der Startansicht. Ein Klick auf «Version …» sucht sofort bei GitHub nach einer neuen Version und meldet das Ergebnis unten rechts. Ist die Programmdatei auf dem PC älter als die laufende Version (z. B. nach einem Update), zeigt die Anzeige zusätzlich «Programmdatei …»; dann lohnt es sich, die neue Datei aus diesem Repository über die alte zu kopieren.
+
+## Archiv
+
+Anliegen mit Status «Abgeschlossen» oder «Keine Massnahme» stehen im Archiv. Eine Massnahme mit Status «Abgeschlossen» verlässt die Ansicht «Massnahmen» automatisch und erscheint im Archiv unter «Abgeschlossene Massnahmen». In der Excel-Datei bleiben Massnahmen mit ihrem Status im Blatt «Massnahmen»; das Blatt «Archiv» enthält weiterhin die archivierten Meldungen.
+
 ## Speichern und Export
 
 Der Export legt im Ordner der Excel-Datei – also dort, wo das Tool liegt – eine neue Datei «Ereignisse+Meldungen_JJJJMMTT.xlsx» an; der Speicherdialog öffnet sich bereits in diesem Ordner. Der Knopf «In «Datei» aktualisieren» schreibt ohne Dialog direkt in die verbundene Datei. Beim Export wird ausschliesslich der Inhalt verändert; Formatierung, Vorlagen, Filter, Auswahllisten und alle übrigen Bestandteile der Excel-Datei bleiben unverändert. Die Datei wird nach dem Export in beiden Modulen übernommen.

@@ -1,9 +1,11 @@
 {
-  "version": "1.0.6",
+  "version": "1.0.7",
   "datum": "2026-12-24",
   "datei": "Sicherheitssoftware_Zoo_Basel.html",
-  "sha256": "399c9d02fdc052ee698915daf99e439a5b37f40f2adc2efe110d0722b0fc7afd",
+  "sha256": "74185adbe9e176ad4041a8ce0fc7aeeb96f8cf9de06178a520b51d4ee7ec5e59",
   "notizen": [
-    "Korrektur: «Speichern» und «Speichern unter» im Modul Berufsunfälle funktionieren wieder und setzen die Versionsnummer des Dateinamens korrekt."
+    "Neu: Versionsanzeige in der Seitenleiste; ein Klick darauf prüft sofort bei GitHub auf Updates.",
+    "Neu: Eine Massnahme mit Status «Abgeschlossen» wechselt automatisch aus «Massnahmen» ins Archiv (eigene Tabelle «Abgeschlossene Massnahmen»).",
+    "Korrektur: Die Suche in den Listen von «Meldungen & Massnahmen» und Berufsunfällen funktioniert wieder."
   ]
 }

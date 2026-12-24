@@ -11,7 +11,7 @@ function toast(t){$('#msg').textContent=t;clearTimeout(timer);timer=setTimeout((
 function badge(v){return '<span class="tag '+({Neu:'blue','Zur Sitzung':'violet','In Abklärung':'blue',Zugewiesen:'amber',Abgeschlossen:'green','In Arbeit':'blue',Offen:'amber','Wirksamkeit prüfen':'violet'})[v]+'">'+esc(v)+'</span>'}
 function risk(v){let n=v==='Sofort'?4:risks.indexOf(v);return '<span class="risk '+cl[n]+'">'+(n>0?'<i>'+[1,2,3,4].map(j=>'<em style="height:'+(2+j*3)+'px;opacity:'+(j<=n?1:.2)+'"></em>').join('')+'</i>':'')+esc(v)+'</span>'}
 const options=(a,v)=>a.map(x=>'<option '+(v===x?'selected':'')+' value="'+esc(x)+'">'+esc(x||'–')+'</option>').join('')
-function visibleRows(){return tab==='a'?inbox(db):tab==='h'?db.a.filter(r=>!openA(r)):db.m}
+function visibleRows(){return tab==='a'?inbox(db):tab==='h'?db.a.filter(r=>!openA(r)):db.m.filter(r=>r[8]!==done)}
 function go(k,f=''){
 tab=k;filter=f
 $('nav').innerHTML=Object.keys(tabs).map(t=>`<button class="${t==k?'active':''}" onclick="go('${t}')">${icon(t)}${tabs[t]}</button>`).join('')
@@ -20,7 +20,7 @@ let a=k!=='m',g=k==='g',archive=k==='h'
 $('#app').innerHTML=`<div class="row intro"><div><h1>${archive?'Archiv':k==='a'?'Eingang der Sicherheitsanliegen':tabs[k]}</h1><p>${archive?'Abgeschlossene Anliegen und Entscheide ohne Massnahme.':a?'Anliegen besprechen und direkt einer zuständigen Person zuweisen.':g?'Eintrittswahrscheinlichkeit (W) × Schadensausmass (S)':'Aufgaben zuweisen, Termine verfolgen und Wirksamkeit prüfen.'}</p></div>${g||archive?'':`<button class=primary onclick="edit('${k}')">${icon('plus')}${a?'Neues Anliegen':'Neue Massnahme'}</button>`}</div>`
 if(g){$('#app').innerHTML+='<section class="panel pad" style="max-width:830px">'+matrix(false)+'</section>';return}
 let cards=[['a','Im Eingang',inbox(db).length,'#ddf4ed','#007263','a','open'],['c','Zur Sitzung',inbox(db).filter(r=>r[10]=='Zur Sitzung').length,'#eeeaff','#7152ba','a','meet'],['m','Offene Massnahmen',db.m.filter(r=>r[8]!=done).length,'#e1efff','#3470b3','m','open'],['t','Überfällig',db.m.filter(r=>deadline(r)=='Überfällig').length,'#ffe8e6','#c73a37','m','late']]
-$('#app').innerHTML+=`<section class=cards>${cards.map(([i,l,n,b,c,t,h])=>`<button class="${f===h&&k===t?'sel':''}" onclick="go('${t}','${f===h&&k===t?'':h}')"><span class=tile style="--bg:${b};--fg:${c}">${icon(i)}</span><span>${l}<b>${n}</b></span></button>`).join('')}</section><section class=panel><div class=tools><div class=search>${icon('s')}<input type=search aria-label="Suchen" placeholder="${a?'Anliegen':'Massnahmen'} durchsuchen …" oninput="list()"></div>${[['Alle Status',a?(archive?states.slice(4):states.slice(0,4)):tasks], [a?'Alle Risikostufen':'Alle Prioritäten',a?risks:prior],[a?'Erfasst von':'Alle Zuständigen',[...new Set([...names,...db[a?'a':'m'].map(r=>r[a?3:5]).filter(Boolean),'Nicht angegeben'])]],a?['Alle Kategorien',[...new Set([...cats,...db.a.map(r=>r[5])])]]:['Alle Termine',['Überfällig','Im Termin','Termin fehlt','Erledigt']]].map(([l,v])=>`<select aria-label="${l}" onchange="list()"><option value="">${l}</option>${options(v)}</select>`).join('')}</div><div class=scroll><table><thead><tr>${(a?['ID ↓','Bereich / Anliegen','Meldedatum','Risiko','Status','Erfasst von',archive?'Details':'Zuweisung']:['ID ↓','Massnahme / Ort','Anliegen','Priorität','Status','Zuständig','Termin']).map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody></tbody></table></div><div class="row foot"></div></section>`
+$('#app').innerHTML+=`<section class=cards>${cards.map(([i,l,n,b,c,t,h])=>`<button class="${f===h&&k===t?'sel':''}" onclick="go('${t}','${f===h&&k===t?'':h}')"><span class=tile style="--bg:${b};--fg:${c}">${icon(i)}</span><span>${l}<b>${n}</b></span></button>`).join('')}</section><section class=panel><div class=tools><div class=search>${icon('s')}<input type=search aria-label="Suchen" placeholder="${a?'Anliegen':'Massnahmen'} durchsuchen …" oninput="window.list()"></div>${[['Alle Status',a?(archive?states.slice(4):states.slice(0,4)):tasks], [a?'Alle Risikostufen':'Alle Prioritäten',a?risks:prior],[a?'Erfasst von':'Alle Zuständigen',[...new Set([...names,...db[a?'a':'m'].map(r=>r[a?3:5]).filter(Boolean),'Nicht angegeben'])]],a?['Alle Kategorien',[...new Set([...cats,...db.a.map(r=>r[5])])]]:['Alle Termine',['Überfällig','Im Termin','Termin fehlt','Erledigt']]].map(([l,v])=>`<select aria-label="${l}" onchange="window.list()"><option value="">${l}</option>${options(v)}</select>`).join('')}</div><div class=scroll><table><thead><tr>${(a?['ID ↓','Bereich / Anliegen','Meldedatum','Risiko','Status','Erfasst von',archive?'Details':'Zuweisung']:['ID ↓','Massnahme / Ort','Anliegen','Priorität','Status','Zuständig','Termin']).map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody></tbody></table></div><div class="row foot"></div></section>`
 list()
 }
 function list(){
@@ -88,7 +88,7 @@ if(!a&&v[1])syncOwners(copy,v[1])
 await saveData(copy,form,()=>{
  refresh()
  if(add)assign(v[0])
- else toast((a?'Anliegen ':'Massnahme ')+v[0]+' übernommen')
+ else toast(a?'Anliegen '+v[0]+' übernommen':(!a&&v[8]===done?'Massnahme '+v[0]+' abgeschlossen – im Archiv abgelegt':'Massnahme '+v[0]+' übernommen'))
 })
 }
 }

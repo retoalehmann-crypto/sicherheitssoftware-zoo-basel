@@ -40,10 +40,24 @@ MODULE_CSS = ('<style>.nav-item.mod-link{color:#e4f4ec;font-size:13px;gap:9px;pa
               '.nav-item.mod-link:hover .mod-go,.nav-item.mod-link:focus-visible .mod-go{transform:translateX(2px);opacity:1}'
               '.link-button.landing-mod-link{color:#0f6a5d;font-weight:650}'
               '.link-button.landing-mod-link:hover{color:#063f3d}'
+              '.zb-ver{display:flex;align-items:center;gap:7px;width:calc(100% - 18px);margin:10px 9px 0;padding:9px 9px 0;border:0;border-top:1px solid rgba(188,234,211,.16);background:none;'
+              'color:#9cc4b8;font:500 12px/1.3 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}'
+              '.zb-ver:hover,.zb-ver:focus-visible{color:#e4f4ec}'
+              '.zb-ver-dot{flex:0 0 7px;height:7px;border-radius:50%;background:#6fb79c}'
+              '.zb-ver.stale{color:#f3c98b}.zb-ver.stale .zb-ver-dot{background:#e0a84e}'
               '</style>')
 MODULE_JS = ('<script>function openModule(m){if(window.parent===window)return;'
              'try{window.parent.postMessage({type:"zoo-switch-module",module:m},"*")}catch(e){'
-             'try{window.parent.switchModule(m)}catch(e2){}}}</script>')
+             'try{window.parent.switchModule(m)}catch(e2){}}}'
+             'function zbVerUI(){var el=document.getElementById("zbVer");if(!el)return;'
+             'function go(){try{window.parent.postMessage({type:"zoo-check-update"},"*")}catch(e){}}'
+             'el.addEventListener("click",go);el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}});'
+             'window.addEventListener("message",function(e){var d=e.data;if(!d||typeof d!=="object"||d.type!=="zoo-version")return;'
+             'var t=document.getElementById("zbVerTxt");if(!t)return;'
+             't.textContent="Version "+d.version+(d.fileOutdated?" · Programmdatei "+d.fileVer:"");'
+             'el.classList.toggle("stale",!!d.fileOutdated);'
+             'el.title=d.fileOutdated?"Die Programmdatei auf dem PC ("+d.fileVer+") ist älter als die laufende Version "+d.version+". Beim nächsten Update die neue Datei über die alte kopieren. Klicken für Update-Prüfung.":"Klicken, um bei GitHub nach einer neuen Version zu suchen"})}'
+             'if(document.readyState!=="loading")zbVerUI();else document.addEventListener("DOMContentLoaded",zbVerUI);</script>')
 
 
 def module_nav(target, icon, label, title):
@@ -75,16 +89,18 @@ def patch(html, name, nav_html, target, icon, label, label_old=None, label_new=N
     return html
 
 
+VER_BTN = ('<button type="button" class="zb-ver" id="zbVer" title="Klicken, um bei GitHub nach einer neuen Version zu suchen">'
+           '<span class="zb-ver-dot" aria-hidden="true"></span><span id="zbVerTxt">Version wird angezeigt …</span></button>')
 asgs = patch(asgs, 'ASGS',
              '<div class="workspace-label">Weitere Module</div><nav class="main-nav" aria-label="Weitere Module">'
              + module_nav('bu', IC_BU, 'Ereignisprotokoll', 'Zum Modul Ereignisprotokoll Berufsunfälle wechseln')
-             + GUIDE_BTN + '</nav>',
+             + GUIDE_BTN + '</nav>' + VER_BTN,
              'bu', IC_BU, 'Ereignisprotokoll',
              '<div class="workspace-label">Arbeitsbereich</div>', '<div class="workspace-label">Meldungen &amp; Massnahmen</div>')
 bu = patch(bu, 'BU',
            '<div class="workspace-label">Weitere Module</div><nav class="main-nav" aria-label="Weitere Module">'
            + module_nav('asgs', IC_ASGS, 'Meldungen &amp; Massnahmen', 'Zum Modul Meldungen & Massnahmen wechseln')
-           + GUIDE_BTN + '</nav>',
+           + GUIDE_BTN + '</nav>' + VER_BTN,
            'asgs', IC_ASGS, 'Meldungen &amp; Massnahmen')
 
 DEFAULT = 'asgs'
@@ -108,9 +124,15 @@ UPDATE_UI = ('<script>(function(){if(window.__UPDATING&&(window.__UPDATING!==APP
              'U.append(d,b,x);U.classList.add("show")}'
              'function autoUpd(){try{if(!UPDATER.autoEnabled())return;if(Date.now()-UPDATER.lastCheck()<20*3600e3)return;'
              'UPDATER.check().then(function(j){if(j.neu&&j.version!==(()=>{try{return localStorage.getItem("zb_sw_updshown")}catch(e){return null}})())showUpd(j)}).catch(function(){})}catch(e){}}'
-             'setTimeout(autoUpd,1500);'
+             'function zbNote(t){var U=zbEl();if(!U)return;U.innerHTML="";var d=document.createElement("div"),x=document.createElement("button");'
+             'd.innerHTML="<b></b><small></small>";d.querySelector("b").textContent=t;d.querySelector("small").textContent="Aktuelle Version: "+UPDATER.ver();'
+             'x.className="x";x.textContent="\u00d7";x.title="Schliessen";x.onclick=function(){U.classList.remove("show")};'
+             'U.append(d,x);U.classList.add("show");clearTimeout(window.__ZB_NT);window.__ZB_NT=setTimeout(function(){var s2=zbEl();if(s2&&!s2.querySelector("button:not(.x)"))s2.classList.remove("show")},6000)}'
+             'window.__zbNote=zbNote;window.__zbSendVer=function(){try{sendVerAll()}catch(e){}};'
+'setTimeout(autoUpd,1500);'
              'window.addEventListener("message",function(e){var d=e.data;if(d&&typeof d==="object"&&d.type==="zoo-check-update"){'
-             'UPDATER.check().then(function(j){if(j.neu)showUpd(j);else alert("Die Sicherheitssoftware ist auf dem neuesten Stand (Installiert: "+UPDATER.ver()+" · Datei: "+UPDATER.fileVer()+").")}).catch(function(err){alert(err&&err.message||String(err))})}});'
+             'if(window.__ZB_CHECKING)return;window.__ZB_CHECKING=1;zbNote("Update-Prüfung läuft …");'
+             'UPDATER.check().then(function(j){window.__ZB_CHECKING=0;sendVerAll();if(j.neu)showUpd(j);else zbNote("Sie verwenden bereits die neueste Version "+UPDATER.ver()+".")}).catch(function(err){window.__ZB_CHECKING=0;zbNote("Update-Prüfung nicht möglich: "+(err&&err.message||err))})}});'
              '})();</script>')
 
 shell_css = ('html,body{margin:0;height:100%;background:#063f3d;overflow:hidden}'
@@ -146,8 +168,13 @@ shell_js = (
     'var frames={},left=2,done=false;'
     'function hideSplash(){if(done)return;done=true;if(splash){splash.style.opacity="0";setTimeout(function(){splash&&splash.remove()},260)}}'
     'function loaded(){left--;if(left<=0)hideSplash()}'
+    'function sendVer(k){var f=frames[k];if(!f)return;var m={type:"zoo-version",version:UPDATER.ver(),fileVer:UPDATER.fileVer(),fileOutdated:UPDATER.fileOutdated()};'
+    'try{f.contentWindow.postMessage(m,"*")}catch(e){}}'
+    'function sendVerAll(){for(var k in frames)sendVer(k)}'
+    'window.sendVerAll=sendVerAll;'
     'function make(k,title){var f=document.createElement("iframe");f.className="mod";f.id="m-"+k;f.title=title;f.setAttribute("aria-hidden","true");'
-    'f.addEventListener("load",loaded);stage.appendChild(f);frames[k]=f}'
+    'f.addEventListener("load",function(){loaded();sendVer(k)});stage.appendChild(f);frames[k]=f}'
+
     'var shared=null,known={};function isAB(b){return Object.prototype.toString.call(b)==="[object ArrayBuffer]"}'
     'function keyOf(src){for(var k in frames){if(frames[k].contentWindow===src)return k}return null}'
     'function syncTo(m){if(shared&&!known[m]&&frames[m]){try{frames[m].contentWindow.postMessage(shared,"*")}catch(e){}}}'

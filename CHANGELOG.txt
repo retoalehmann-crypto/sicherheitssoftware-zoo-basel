@@ -1,5 +1,10 @@
 Änderungen der Sicherheitssoftware Zoo Basel
 
+## 1.0.7
+- Neu: Versionsanzeige in der Seitenleiste; ein Klick darauf prüft sofort bei GitHub auf Updates.
+- Neu: Eine Massnahme mit Status «Abgeschlossen» wechselt automatisch aus «Massnahmen» ins Archiv (eigene Tabelle «Abgeschlossene Massnahmen»).
+- Korrektur: Die Suche in den Listen von «Meldungen & Massnahmen» und Berufsunfällen funktioniert wieder.
+
 ## 1.0.6
 - Korrektur: «Speichern» und «Speichern unter» im Modul Berufsunfälle funktionieren wieder und setzen die Versionsnummer des Dateinamens korrekt.
 
