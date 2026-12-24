@@ -1,5 +1,8 @@
 Änderungen der Sicherheitssoftware Zoo Basel
 
+## 1.0.3
+- Korrektur: Beim Neustart mit einer im Browser gespeicherten Version wird die Oberfläche immer sauber und ohne Überreste angezeigt.
+
 ## 1.0.2
 - Korrektur: Nach einem Update startet sauber die neue Version, ohne Reste der bisherigen Oberfläche.
 
