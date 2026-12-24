@@ -1,0 +1,1 @@
+window.BU_DEFAULTS={"v": {"ersteller": [], "bearbeiter": [], "art": [], "kuratorium": [], "objekt": [], "dienst": [], "status": [], "prior": []}, "vrows": [["Ersteller", null, "Bearbeiter", null, "Art", null, "Objekt", null, "Kuratorium", null, "Dienst", "TWFi-relevant", "Priorisierung", null, "Status", null, "letztmals ausgeführt"]]}

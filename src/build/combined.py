@@ -1,0 +1,187 @@
+"""Baut die gemeinsame App 'Sicherheitssoftware_Zoo_Basel.html' aus den beiden Modulen.
+Die Module werden zuerst frisch gebaut (build.py, build_bu.py) und dann unverändert
+(jeweils in einem eigenen, isolierten iframe) in eine gemeinsame Hülle eingebettet.
+Der Modulwechsel läuft über den Sidebar-Bereich «Weitere Module» jedes Moduls."""
+import pathlib, subprocess, sys, re, json, os
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import icon_gen as icg
+
+B = pathlib.Path(__file__).resolve().parent
+OUT = pathlib.Path(os.environ.get('ZOO_OUT') or B.parent / 'output'); OUT.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(B))
+import version as VER
+
+for script in ('build.py', 'build_bu.py'):
+    subprocess.run([sys.executable, str(B / script)], check=True)
+
+asgs = (OUT / 'ASGS_Meldungen_Massnahmen.html').read_text(encoding='utf-8')
+bu = (OUT / 'Ereignisprotokoll_Berufsunfaelle.html').read_text(encoding='utf-8')
+# Die Module werden nur als Bestandteil der gemeinsamen App ausgeliefert
+WORK = B / 'work'; WORK.mkdir(exist_ok=True)
+(WORK / 'ASGS_Meldungen_Massnahmen.html').write_text(asgs, encoding='utf-8')
+(WORK / 'Ereignisprotokoll_Berufsunfaelle.html').write_text(bu, encoding='utf-8')
+(OUT / 'ASGS_Meldungen_Massnahmen.html').unlink(missing_ok=True)
+(OUT / 'Ereignisprotokoll_Berufsunfaelle.html').unlink(missing_ok=True)
+
+SHIELD = '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>'
+SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
+IC_ASGS = SVG_OPEN + SHIELD + '<path d="m9 12 2 2 4-4"/></svg>'
+IC_BU = SVG_OPEN + SHIELD + '<path d="M12 8.5v7M8.5 12h7"/></svg>'
+IC_GUIDE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+
+GUIDE_BTN = ('<button class="nav-item nav-muted" onclick="moduleHint()" title="Modul separat, noch nicht angebunden">'
+             '<span class="nav-icon">' + IC_GUIDE + '</span><span>Einweisungen</span><span class="coming-soon">später</span></button>')
+
+MODULE_CSS = ('<style>.nav-item.mod-link{color:#e4f4ec;font-size:13px;gap:9px;padding:11px 9px}'
+              '.nav-item.mod-link .mod-go{margin-left:auto;display:inline-flex;flex:0 0 16px;color:#bcead3;opacity:.85;transition:transform .18s}'
+              '.nav-item.mod-link .mod-go svg{width:16px;height:16px}'
+              '.nav-item.mod-link span{white-space:nowrap}'
+              '.nav-item.mod-link:hover{background:rgba(188,234,211,.12);color:#fff}'
+              '.nav-item.mod-link:hover .mod-go,.nav-item.mod-link:focus-visible .mod-go{transform:translateX(2px);opacity:1}'
+              '.link-button.landing-mod-link{color:#0f6a5d;font-weight:650}'
+              '.link-button.landing-mod-link:hover{color:#063f3d}'
+              '</style>')
+MODULE_JS = ('<script>function openModule(m){if(window.parent===window)return;'
+             'try{window.parent.postMessage({type:"zoo-switch-module",module:m},"*")}catch(e){'
+             'try{window.parent.switchModule(m)}catch(e2){}}}</script>')
+
+
+def module_nav(target, icon, label, title):
+    return ('<button class="nav-item mod-link" data-module="' + target + '" onclick="openModule(\'' + target + '\')" title="' + title + '">'
+            '<span class="nav-icon">' + icon + '</span><span>' + label + '</span>'
+            '<span class="mod-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>')
+
+
+NAV_RE = re.compile(r'<div class="workspace-label">(?:Module|Weitere Module)</div>\s*<nav class="main-nav" aria-label="Weitere Module">.*?</nav>', re.S)
+ANCHOR = '<p class="auth-note" id="autoloadNote">'
+
+
+def landing_link(target, icon, label):
+    return ('<p style="margin:14px 0 0"><button class="link-button landing-mod-link" data-module="' + target + '" onclick="openModule(\'' + target + '\')"'
+            ' title="Zum Modul ' + label + ' wechseln">' + icon + 'Zum Modul ' + label + '</button></p>' + ANCHOR)
+
+
+def patch(html, name, nav_html, target, icon, label, label_old=None, label_new=None):
+    hits = NAV_RE.findall(html)
+    assert len(hits) == 1, f'{name}: {len(hits)} Modul-Nav-Blöcke'
+    html = NAV_RE.sub(lambda m: nav_html, html, count=1)
+    assert html.count(ANCHOR) == 1, f'{name}: {html.count(ANCHOR)} Landing-Anker'
+    html = html.replace(ANCHOR, landing_link(target, icon, label), 1)
+    if label_old:
+        assert html.count(label_old) == 1, f'{name}: Label {label_old}'
+        html = html.replace(label_old, label_new, 1)
+    assert html.count('</head>') == 1 and html.count('</body></html>') == 1
+    html = html.replace('</head>', MODULE_CSS + '</head>', 1).replace('</body></html>', MODULE_JS + '</body></html>', 1)
+    return html
+
+
+asgs = patch(asgs, 'ASGS',
+             '<div class="workspace-label">Weitere Module</div><nav class="main-nav" aria-label="Weitere Module">'
+             + module_nav('bu', IC_BU, 'Ereignisprotokoll', 'Zum Modul Ereignisprotokoll Berufsunfälle wechseln')
+             + GUIDE_BTN + '</nav>',
+             'bu', IC_BU, 'Ereignisprotokoll',
+             '<div class="workspace-label">Arbeitsbereich</div>', '<div class="workspace-label">Meldungen &amp; Massnahmen</div>')
+bu = patch(bu, 'BU',
+           '<div class="workspace-label">Weitere Module</div><nav class="main-nav" aria-label="Weitere Module">'
+           + module_nav('asgs', IC_ASGS, 'Meldungen &amp; Massnahmen', 'Zum Modul Meldungen & Massnahmen wechseln')
+           + GUIDE_BTN + '</nav>',
+           'asgs', IC_ASGS, 'Meldungen &amp; Massnahmen')
+
+DEFAULT = 'asgs'
+DEFAULT_MODULE_LABEL = 'Meldungen &amp; Massnahmen'
+
+
+def js_str(s):
+    return json.dumps(s, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+
+
+UPDATE_UI = ('<script>UPDATER_OK=1;window.addEventListener("load",function(){setTimeout(function(){try{UPDATER.ok()}catch(e){}},2500)});'
+             'var U=document.getElementById("zbUpd");'
+             'function zbUpdMsg(t){var s=U.querySelector("small");if(s)s.textContent=t}'
+             'function showUpd(j){if(!U)return;U.innerHTML="";var d=document.createElement("div"),b=document.createElement("button"),x=document.createElement("button");'
+             'd.innerHTML="<b></b><small></small>";d.querySelector("b").textContent="Version "+j.version+" verfügbar";'
+             'd.querySelector("small").textContent="Installiert: "+UPDATER.ver()+" · neu vom "+j.datum;'
+             'b.textContent="Jetzt installieren";'
+             'b.onclick=function(){b.disabled=true;b.textContent="Wird geladen …";'
+             'UPDATER.check().then(function(nj){return UPDATER.install(nj)}).catch(function(e){b.disabled=false;b.textContent="Jetzt installieren";zbUpdMsg("Update fehlgeschlagen: "+(e&&e.message||e))})};'
+             'x.className="x";x.textContent="\u00d7";x.title="Schliessen";x.onclick=function(){U.classList.remove("show");try{localStorage.setItem("zb_sw_updshown",j.version)}catch(e){}};'
+             'U.append(d,b,x);U.classList.add("show")}'
+             'function autoUpd(){try{if(!UPDATER.autoEnabled())return;if(Date.now()-UPDATER.lastCheck()<20*3600e3)return;'
+             'UPDATER.check().then(function(j){if(j.neu&&j.version!==(()=>{try{return localStorage.getItem("zb_sw_updshown")}catch(e){return null}})())showUpd(j)}).catch(function(){})}catch(e){}}'
+             'setTimeout(autoUpd,1500);'
+             'window.addEventListener("message",function(e){var d=e.data;if(d&&typeof d==="object"&&d.type==="zoo-check-update"){'
+             'UPDATER.check().then(function(j){if(j.neu)showUpd(j);else alert("Die Sicherheitssoftware ist auf dem neuesten Stand (Installiert: "+UPDATER.ver()+" · Datei: "+UPDATER.fileVer()+").")}).catch(function(err){alert(err&&err.message||String(err))})}});'
+             '</script>')
+
+shell_css = ('html,body{margin:0;height:100%;background:#063f3d;overflow:hidden}'
+             'iframe.mod{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f2f6f3;visibility:hidden}'
+             'iframe.mod.on{visibility:visible}'
+             '#splash{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;'
+             'background:#063f3d;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:opacity .25s ease}'
+             '#splash img{width:76px;height:76px;margin-bottom:10px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}'
+             '#splash strong{font-size:22px;font-weight:750;letter-spacing:.2px}'
+             '#splash span{font-size:13px;color:#bcead3;letter-spacing:1.4px;text-transform:uppercase}'
+             '#splash small{margin-top:18px;font-size:12px;color:#83aaa0}'
+             '#splash .bar{width:160px;height:3px;border-radius:3px;background:rgba(188,234,211,.18);overflow:hidden;margin-top:22px}'
+             '#splash .bar i{display:block;height:100%;width:40%;background:#bcead3;border-radius:3px;animation:ld 1s ease-in-out infinite}'
+             '@keyframes ld{0%{transform:translateX(-110%)}100%{transform:translateX(410%)}}'
+             '#zbUpd{position:fixed;right:14px;bottom:14px;z-index:99998;display:none;align-items:center;gap:10px;background:#fff;color:#063f3d;'
+             'border:1px solid #bfe0d3;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:10px 12px;font:13px/1.35 Inter,system-ui,Segoe UI,Roboto,sans-serif}'
+             '#zbUpd.show{display:flex}'
+             '#zbUpd button{background:#063f3d;color:#fff;border:0;border-radius:7px;padding:7px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}'
+             '#zbUpd button.x{background:none;color:#7a8f8a;padding:2px 6px;font-size:17px}'
+             '#zbUpd small{display:block;color:#5d726d;font-size:12px}')
+
+shell_js = (
+    '(function(){'
+    'var D={asgs:' + js_str(asgs) + ',bu:' + js_str(bu) + '};'
+    'var cur="' + DEFAULT + '";try{var s=localStorage.getItem("zoo-module");if(s==="asgs"||s==="bu")cur=s}catch(e){}'
+    'var stage=document.getElementById("stage"),splash=document.getElementById("splash"),frames={},left=2,done=false;'
+    'function hideSplash(){if(done)return;done=true;if(splash){splash.style.opacity="0";setTimeout(function(){splash&&splash.remove()},260)}}'
+    'function loaded(){left--;if(left<=0)hideSplash()}'
+    'function make(k,title){var f=document.createElement("iframe");f.className="mod";f.id="m-"+k;f.title=title;f.setAttribute("aria-hidden","true");'
+    'f.addEventListener("load",loaded);stage.appendChild(f);frames[k]=f}'
+    'var shared=null,known={};function isAB(b){return Object.prototype.toString.call(b)==="[object ArrayBuffer]"}'
+    'function keyOf(src){for(var k in frames){if(frames[k].contentWindow===src)return k}return null}'
+    'function syncTo(m){if(shared&&!known[m]&&frames[m]){try{frames[m].contentWindow.postMessage(shared,"*")}catch(e){}}}'
+    'window.switchModule=function(m){if(m!=="asgs"&&m!=="bu")return;cur=m;for(var k in frames){var f=frames[k],on=k===m;'
+    'f.classList.toggle("on",on);f.setAttribute("aria-hidden",on?"false":"true");if(on){f.removeAttribute("inert")}else{f.setAttribute("inert","")}}'
+    'syncTo(m);'
+    'try{localStorage.setItem("zoo-module",m)}catch(e){}};'
+    'function onMsg(e){var d=e.data;if(!d||typeof d!=="object")return;'
+    'if(d.type==="zoo-switch-module"){switchModule(d.module);return}'
+    'var k=keyOf(e.source);if(!k)return;'
+    'if(d.type==="zoo-sibe-file"&&isAB(d.buffer)){shared=d;known={};known[k]=1;for(var m2 in frames){if(m2!==k)syncTo(m2)}}'
+    'else if(d.type==="zoo-sibe-ack"&&shared&&d.name===shared.name){known[k]=1}'
+    'else if(d.type==="zoo-sibe-handle"&&d.handle){for(var m in frames){if(m!==k){try{frames[m].contentWindow.postMessage({type:"zoo-sibe-handle",handle:d.handle},"*")}catch(err){}}}}}'
+    'window.addEventListener("message",onMsg);'
+    'make("asgs","Modul Meldungen & Massnahmen");make("bu","Modul Ereignisprotokoll Berufsunfälle");'
+    'switchModule(cur);frames.asgs.srcdoc=D.asgs;frames.bu.srcdoc=D.bu;'
+    'setTimeout(hideSplash,5000);'
+    '})();')
+
+es = lambda t: t.replace('</script', '<\\/script').replace('<!--', '<\\!--')
+update_js = (B / 'lz-string.min.js').read_text(encoding='utf-8') + '\n' + (B / 'update.js').read_text(encoding='utf-8')
+update_js = update_js.replace('</script', '<\\/script').replace('<!--', '<\\!--')
+
+shell = ('<!doctype html><!-- zb_sw_state_v1 --><html lang="de-CH"><head><meta charset="utf-8">'
+         '<meta name="zb-version" content="' + VER.APP_VERSION + '">'
+         '<meta name="zb-datum" content="' + VER.APP_DATUM + '">'
+         '<script>const APP_VERSION=' + js_str(VER.APP_VERSION) + ';' + update_js + '</script>'
+         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; '
+         'frame-src \'self\' data: blob:; connect-src \'self\' file: https://raw.githubusercontent.com; base-uri \'none\'; form-action \'none\'; object-src \'none\'">'
+         '<meta name="viewport" content="width=device-width,initial-scale=1">'
+         '<meta name="theme-color" content="#063f3d">'
+         '<link rel="icon" type="image/png" sizes="32x32" href="' + icg.ICON32 + '">'
+         '<link rel="icon" type="image/png" sizes="192x192" href="' + icg.ICON192 + '">'
+         '<link rel="apple-touch-icon" sizes="180x180" href="' + icg.ICON180 + '">'
+         '<title>Zoo Basel – Sicherheitssoftware</title><style>' + shell_css + '</style></head><body>'
+         '<div id="stage"></div>'
+         '<div id="splash" role="status" aria-live="polite"><img src="' + icg.ICON192 + '" alt=""><strong>Zoo Basel</strong><span>Sicherheitssoftware</span>'
+         '<div class="bar"><i></i></div><small>' + DEFAULT_MODULE_LABEL + '</small></div>'
+         '<div id="zbUpd" role="status" aria-live="polite"></div>'
+         '<script>' + shell_js + '</script>' + UPDATE_UI + '</body></html>')
+
+dst = OUT / 'Sicherheitssoftware_Zoo_Basel.html'
+dst.write_text(shell, encoding='utf-8')
+print('written', dst, round(len(shell) / 1024), 'KB (ASGS', round(len(asgs) / 1024), 'KB + BU', round(len(bu) / 1024), 'KB)')

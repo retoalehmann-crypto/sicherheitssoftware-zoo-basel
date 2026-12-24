@@ -1,0 +1,35 @@
+
+/* Ereignisprotokoll Berufsunfälle */
+.notice-soft{display:flex;gap:8px;align-items:flex-start;background:#f0f7f3;border:1px solid #d8e9df;border-radius:10px;padding:11px 13px;color:#55716a;font-size:12px;line-height:1.5;margin-bottom:18px}
+.notice-soft svg{color:#3e9675;flex:0 0 15px;margin-top:1px}
+.list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-bottom:18px}
+.list-card{display:flex;flex-direction:column;margin:0}
+.list-card .panel-heading{padding:16px 18px 12px;margin:0;border-bottom:1px solid #edf2ef}
+.list-card .panel-heading h2{font-size:15px}
+.list-rows{padding:6px 10px;display:grid;align-content:start;gap:1px;max-height:250px;overflow:auto;flex:1}
+.list-row{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:7px;font-size:13px;min-height:32px}
+.list-row:hover{background:#f6faf8}
+.list-row .icon-button{margin-left:auto;padding:4px}
+.list-row .icon-button svg{width:14px;height:14px}
+.list-name{color:#55716a;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list-add{display:grid;grid-template-columns:minmax(70px,.8fr) minmax(90px,1.2fr) auto;gap:6px;padding:10px 12px;border-top:1px solid #edf2ef}
+.list-add input{height:34px;min-width:0;border:1px solid #cfded6;border-radius:7px;padding:0 9px;font-size:12px;color:var(--ink);background:#fbfdfc}
+.list-add .row-action{padding:0 10px;height:34px}
+.list-add .row-action svg{width:13px;height:13px}
+.table-scroll{max-height:420px;overflow:auto}
+.form-divider{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#789188;font-weight:800;padding-top:12px;border-top:1px solid #edf2ef;margin-top:4px}
+.danger-button{color:#a33f3d!important;border-color:#efd2ce!important;background:#fff!important}
+.danger-button:hover{background:#fff1ef!important}
+.end .danger-button{margin-right:auto}
+.open-list{display:grid}
+.open-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #edf2ef;text-align:left;width:100%;border-radius:6px}
+.open-row:last-child{border-bottom:0}
+.open-row:hover{background:#f6faf8}
+.open-copy{flex:1;min-width:0}
+.open-copy strong{display:block;font-size:13px;color:#23473f;font-weight:700}
+.open-copy small{color:#8b9b96;font-size:11px}
+.chart-panel .panel-heading .text-button{white-space:nowrap}
+#error:empty{display:none}
+@media(max-width:520px){.list-add{grid-template-columns:1fr 1fr}.list-add .row-action{grid-column:1/-1}}
+@media print{.stat-grid,.section-actions,.list-add{display:none!important}}
+td.subject strong,.snippet{max-width:16vw}

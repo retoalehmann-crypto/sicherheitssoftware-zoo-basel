@@ -1,0 +1,53 @@
+# Sicherheitssoftware Zoo Basel
+
+Lokale Anwendung für die Arbeitssicherheit Zoo Basel mit zwei Modulen: **Meldungen & Massnahmen** (Sicherheitsanliegen erfassen, einer Person zuweisen, Massnahmen bis zum Abschluss begleiten, Berichte und Archiv) und **Ereignisprotokoll Berufsunfälle** (Ereignisse und Beinaheereignisse, Verweislisten, Objekte). Die App ist eine einzelne HTML-Datei, läuft ohne Installation und ohne Server. Als einzige Datenquelle dient eine Excel-Datei; im Tool selbst sind keine Daten gespeichert.
+
+## Benutzung
+
+1. `Sicherheitssoftware_Zoo_Basel.html` herunterladen und zusammen mit der Excel-Datei «Ereignisse+Meldungen.xlsx» in einen eigenen Ordner legen (z. B. `Sicherheitssoftware`).
+2. Eine Verknüpfung zur HTML-Datei auf den Desktop legen (Rechtsklick auf die Datei → Senden an → Desktop (Verknüpfung erstellen)).
+3. Mit Google Chrome oder Microsoft Edge öffnen (andere Chromium-Browser funktionieren ebenfalls).
+4. Beim ersten Start einmal **«Excel-Datei auswählen»** und die Excel-Datei aus dem Ordner des Tools wählen. Ab dann lädt die App die Datei bei jedem Start automatisch, in beiden Modulen.
+
+Die Erlaubnis für die verbundene Datei speichert der Browser je Rechner. Muss man den Browser-Speicher leeren oder wechselt man das Gerät, genügt es, die Excel-Datei einmal neu auszuwählen; es gehen dabei keine Daten verloren.
+
+## Speichern und Export
+
+Der Export legt im Ordner der Excel-Datei – also dort, wo das Tool liegt – eine neue Datei «Ereignisse+Meldungen_JJJJMMTT.xlsx» an; der Speicherdialog öffnet sich bereits in diesem Ordner. Der Knopf «In «Datei» aktualisieren» schreibt ohne Dialog direkt in die verbundene Datei. Beim Export wird ausschliesslich der Inhalt verändert; Formatierung, Vorlagen, Filter, Auswahllisten und alle übrigen Bestandteile der Excel-Datei bleiben unverändert. Die Datei wird nach dem Export in beiden Modulen übernommen.
+
+## Updates
+
+Die jeweils aktuelle Version liegt in diesem Repository. Beim Start prüft das Tool höchstens einmal pro Tag, ob auf GitHub eine neuere Version vorliegt (Internet erforderlich). Ist das der Fall, erscheint unten rechts «Version x.y.z verfügbar» mit dem Knopf «Jetzt installieren». Die neue Version wird geladen, ihre Prüfsumme und Skripte werden kontrolliert, und sie ersetzt nach einem Neustart die bisherige. Schlägt der Start der neuen Version fehl, kann die vorherige Version wiederhergestellt werden. Excel-Datei und die verbundene Datei bleiben dabei unberührt.
+
+Wer die HTML-Datei selbst aktualisieren möchte, kann stattdessen einfach die neue `Sicherheitssoftware_Zoo_Basel.html` aus diesem Repository über die alte Datei kopieren; die Excel-Datei bleibt im gleichen Ordner.
+
+## Datenschutz
+
+Im Repository liegen nur Programm und Gestaltung. Es enthält keine Anliegen, Ereignisse, Namen oder andere Daten. Alle Inhalte stehen in der Excel-Datei und werden ausschliesslich lokal im Browser verarbeitet. Die einzige Internetverbindung ist die Update-Prüfung auf GitHub.
+
+## Desktop-Icon
+
+Im Ordner `icon/` liegt das Icon im Zoo-Basel-Stil (`Sicherheitssoftware_Zoo_Basel.ico`). Bei den Eigenschaften der Desktop-Verknüpfung unter «Anderes Symbol …» die ICO-Datei wählen, damit die Verknüpfung das Zoo-Icon zeigt.
+
+## Release erstellen
+
+1. `APP_VERSION` und `APP_DATUM` in `src/build/version.py` erhöhen und die Änderungen in `CHANGELOG.txt` eintragen.
+2. `python3 release.py` – baut beide Module und die gemeinsame App, kopiert `Sicherheitssoftware_Zoo_Basel.html` ins Repo-Root und schreibt `version.json` mit Prüfsumme.
+3. Committen, nach `main` pushen, Tag `v<version>` setzen und auf GitHub ein Release anlegen.
+
+Benötigt Python 3 für die Build-Skripte.
+
+## Quellcode
+
+| Datei | Inhalt |
+|---|---|
+| `Sicherheitssoftware_Zoo_Basel.html` | Fertige Anwendung (wird von den Tools geladen) |
+| `version.json` | Aktuelle Version mit Datum, Prüfsumme und Änderungen |
+| `update.js` | Update-Funktion (GitHub-Abruf, Prüfsumme, Installation, Wiederherstellung) |
+| `lib/lz-string.min.js` | Kompression der gespeicherten Version (MIT-Lizenz) |
+| `src/build/combined.py` | Baut die gemeinsame App aus den beiden Modulen |
+| `src/build/build.py`, `asgs_base.js`, `report.js`, `archive.js` | Modul Meldungen & Massnahmen |
+| `src/build/build_bu.py`, `bu/` | Modul Ereignisprotokoll Berufsunfälle |
+| `src/build/filedb.js` | Verbundene Excel-Datei (Auswahl, automatisches Laden, Speichern) |
+| `src/build/excel.js`, `cellpatch.js` | Export, der nur Zellinhalte verändert |
+| `src/build/bridge.js` | Austausch der Datei zwischen den Modulen |

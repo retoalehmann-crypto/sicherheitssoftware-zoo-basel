@@ -1,0 +1,8 @@
+
+/* Sortierbare Spalten */
+th[data-col]{cursor:pointer;user-select:none}
+th[data-col]:hover{color:#0b4c40;background:#eef5f1}
+th[data-col].sorted{color:#0b4c40}
+.sort-ind{display:inline-block;margin-left:6px;font-size:9px;color:#a9b9b2;line-height:1}
+th[data-col]:hover .sort-ind{color:#7f9b90}
+th[data-col].sorted .sort-ind{color:#0d7568}

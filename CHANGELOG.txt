@@ -1,0 +1,10 @@
+Änderungen der Sicherheitssoftware Zoo Basel
+
+## 1.0.0
+- Erste GitHub-Version mit Update-Funktion (Automatische Prüfung höchstens einmal pro Tag, Knopf «Jetzt installieren»).
+- Das Tool enthält keine Daten mehr: Alle Inhalte stehen ausschliesslich in der Excel-Datei «Ereignisse+Meldungen».
+- Die Excel-Datei wird beim ersten Start einmal gewählt (aus dem Ordner des Tools). Ab dann lädt die App sie bei jedem Start automatisch, in beiden Modulen.
+- Exporte werden standardmässig im Ordner der Excel-Datei (also dort, wo das Tool liegt) gespeichert; «In «Datei» aktualisieren» schreibt ohne Dialog direkt in die Datei.
+- Exportname «Ereignisse+Meldungen_JJJJMMTT(_NN).xlsx».
+- Export verändert nur den Inhalt: Formatierung, Vorlagen und alle übrigen Bestandteile der Excel-Datei bleiben unverändert.
+- Korrektur: Excel-Meldung «Zellinformationen von sheet6» beim Export behoben.
