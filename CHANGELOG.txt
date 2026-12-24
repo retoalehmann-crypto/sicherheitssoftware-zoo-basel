@@ -1,5 +1,8 @@
 Änderungen der Sicherheitssoftware Zoo Basel
 
+## 1.0.6
+- Korrektur: «Speichern» und «Speichern unter» im Modul Berufsunfälle funktionieren wieder und setzen die Versionsnummer des Dateinamens korrekt.
+
 ## 1.0.5
 - Korrektur: Nach einem Update und beim Neustart wird die Oberfläche immer sauber angezeigt (keine doppelten oder leeren Modul-Bereiche).
 

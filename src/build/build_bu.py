@@ -25,8 +25,8 @@ baseparts_js = read('baseparts.js')
 xlsx_js = baseparts_js + '\n' + read('cellpatch.js') + '\n' + read('bu/xlsx.js')
 app_js = read('bu/app.js').replace("const DEFAULT_STATE=()=>structuredClone(window.BU_DEFAULTS)", read('bu/hydrate.js') + "const DEFAULT_STATE=()=>hydrate(structuredClone(window.BU_DEFAULTS))")
 assert 'function hydrate(' in app_js
-excel_js = read('excel.js').replace('prepareExport()', '').replace("const output=workbook(db,today()),name=exportName()", "const output=workbook(db,today()),name=buExportName()")
-assert 'buExportName()' in excel_js
+excel_js = read('excel.js').replace('prepareExport()', '').replace("const output=workbook(db,today()),name=exportName()", "const output=workbook(db,today()),name=buExportName()").replace("expVersion=nextVersion(sourceName)", "expVersion=nextBuVersion(sourceName)")
+assert 'buExportName()' in excel_js and 'nextBuVersion(sourceName)' in excel_js and 'nextVersion(' not in excel_js
 backup_js = read('bu/backup.js')
 bridge_js = read('bridge.js')
 assert 'function onPeerFile(' in app_js and 'shareLoadedFile(' in app_js
