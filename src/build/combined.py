@@ -139,7 +139,7 @@ shell_js = (
     'var dup=document.querySelectorAll("#stage,#splash,#zbUpd"),seen={};'
     'for(var di=0;di<dup.length;di++){var dd=dup[di];if(own.length?own.indexOf(dd)<0:seen[dd.id]){dd.remove()}else{seen[dd.id]=1}}'
     'var ownStage=null;for(var oi=0;oi<own.length;oi++){if(own[oi].id==="stage")ownStage=own[oi]}'
-    'var stage=ownStage||document.getElementById("stage"),splash=document.getElementById("splash");'
+    'var stage=ownStage||document.getElementById("stage"),splash=document.getElementById("splash"),zbOwnU=document.getElementById("zbUpd");'
 
     'var D={asgs:' + js_str(asgs) + ',bu:' + js_str(bu) + '};'
     'var cur="' + DEFAULT + '";try{var s=localStorage.getItem("zoo-module");if(s==="asgs"||s==="bu")cur=s}catch(e){}'
@@ -165,8 +165,10 @@ shell_js = (
     'make("asgs","Modul Meldungen & Massnahmen");make("bu","Modul Ereignisprotokoll Berufsunfälle");'
     'switchModule(cur);frames.asgs.srcdoc=D.asgs;frames.bu.srcdoc=D.bu;'
     'setTimeout(hideSplash,5000);'
-    'window.addEventListener("load",function(){var all=document.querySelectorAll("#stage,#splash,#zbUpd"),ownU=document.getElementById("zbUpd");'
-    'for(var li=0;li<all.length;li++){var le=all[li];if(le!==stage&&le!==splash&&le!==ownU)le.remove()}});'
+    'function zbCleanup(){var all=document.querySelectorAll("#stage,#splash,#zbUpd");for(var li=0;li<all.length;li++){var le=all[li];'
+    'if(le!==stage&&le!==splash&&le!==zbOwnU)le.remove()}}'
+    'window.addEventListener("load",zbCleanup);window.addEventListener("pageshow",zbCleanup);'
+    'setTimeout(zbCleanup,0);setTimeout(zbCleanup,400);setTimeout(zbCleanup,1500);setTimeout(zbCleanup,4000);'
     '})();')
 
 es = lambda t: t.replace('</script', '<\\/script').replace('<!--', '<\\!--')

@@ -1,9 +1,9 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.5",
   "datum": "2026-12-24",
   "datei": "Sicherheitssoftware_Zoo_Basel.html",
-  "sha256": "3f91a7fd3722c72b87997823b958965fdd1028da8ec848af346f0d2e621eed96",
+  "sha256": "d002326c266ac6794a0b3948da1d38e23fb69775b7fa6bffb7dd48eeea18a167",
   "notizen": [
-    "Korrektur: Beim Neustart mit einer im Browser gespeicherten Version wird die Oberfläche immer sauber und ohne Überreste angezeigt."
+    "Korrektur: Nach einem Update und beim Neustart wird die Oberfläche immer sauber angezeigt (keine doppelten oder leeren Modul-Bereiche)."
   ]
 }

@@ -95,6 +95,10 @@
     const c = document.documentElement.cloneNode(true);
     const t = c.querySelector('#toasts'); if (t) t.innerHTML = '';
     c.querySelectorAll('.modal-bg, .toast, #updFail, #zbUpd').forEach(el => el.remove());
+    /* Reste früherer Starts entfernen und Module-Leinwände leeren (werden beim Start neu erzeugt) */
+    ['#stage', '#splash'].forEach(sel => c.querySelectorAll(sel).forEach((el, i) => { if (i) el.remove(); }));
+    c.querySelectorAll('#stage').forEach(s => { s.innerHTML = ''; });
+    c.querySelectorAll('iframe.mod').forEach(f => f.remove());
     return '<!DOCTYPE html>\n' + c.outerHTML;
   }
   /* Laufende Version dauerhaft als installierte Version ablegen (nach erfolgreichem Start) */
