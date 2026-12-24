@@ -1,11 +1,9 @@
 {
-  "version": "1.0.7",
+  "version": "1.0.8",
   "datum": "2026-12-24",
   "datei": "Sicherheitssoftware_Zoo_Basel.html",
-  "sha256": "74185adbe9e176ad4041a8ce0fc7aeeb96f8cf9de06178a520b51d4ee7ec5e59",
+  "sha256": "89493d5e06ab97cd4eb665b70dc42829317dce38ff8f91c06885b3d297526c28",
   "notizen": [
-    "Neu: Versionsanzeige in der Seitenleiste; ein Klick darauf prüft sofort bei GitHub auf Updates.",
-    "Neu: Eine Massnahme mit Status «Abgeschlossen» wechselt automatisch aus «Massnahmen» ins Archiv (eigene Tabelle «Abgeschlossene Massnahmen»).",
-    "Korrektur: Die Suche in den Listen von «Meldungen & Massnahmen» und Berufsunfällen funktioniert wieder."
+    "Korrektur: Der Dialog «Neues Ereignis» (Berufsunfälle) hat wieder seitliche Abstände und sieht nicht mehr abgeschnitten aus."
   ]
 }

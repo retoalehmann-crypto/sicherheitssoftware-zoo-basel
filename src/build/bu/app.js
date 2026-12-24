@@ -85,7 +85,8 @@ const e=id?db.e.find(x=>x.id===id):null
 if(id&&!e){toast('Ereignis '+id+' nicht gefunden.');return}
 const r=e||{id:nextId(),datum:today(),status:'pendent'}
 const f=(key,label,control,cls='')=>{if(!/\bname=/.test(control))control=control.replace(/^<(input|textarea)/,'<$1 name="'+key+'"');return '<label class="'+cls+'">'+label+' '+control+'</label>'}
-show(isNew?'Neues Ereignis':'Ereignis '+r.id,(isNew?'<p class="wide muted">Die ID «'+esc(r.id)+'» wird automatisch vergeben.</p>':'')+`<form class="form" autocomplete="off">
+show(isNew?'Neues Ereignis':'Ereignis '+r.id,`<form class="form pad" autocomplete="off">
+${isNew?'<p class="wide muted" style="margin:0">Die ID «'+esc(r.id)+'» wird automatisch vergeben.</p>':''}
 ${f('id','ID','<input readonly value="'+esc(r.id)+'">')}
 ${f('datum','Ereignisdatum *','<input type="date" required value="'+esc(r.datum||'')+'">')}
 ${f('ersteller','Ersteller',sel('ersteller',r.ersteller))}

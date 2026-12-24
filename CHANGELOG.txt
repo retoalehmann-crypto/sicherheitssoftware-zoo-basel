@@ -1,5 +1,8 @@
 Änderungen der Sicherheitssoftware Zoo Basel
 
+## 1.0.8
+- Korrektur: Der Dialog «Neues Ereignis» (Berufsunfälle) hat wieder seitliche Abstände und sieht nicht mehr abgeschnitten aus.
+
 ## 1.0.7
 - Neu: Versionsanzeige in der Seitenleiste; ein Klick darauf prüft sofort bei GitHub auf Updates.
 - Neu: Eine Massnahme mit Status «Abgeschlossen» wechselt automatisch aus «Massnahmen» ins Archiv (eigene Tabelle «Abgeschlossene Massnahmen»).

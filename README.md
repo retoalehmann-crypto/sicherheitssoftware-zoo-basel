@@ -13,7 +13,7 @@ Die Erlaubnis für die verbundene Datei speichert der Browser je Rechner. Muss m
 
 ## Version und Update-Prüfung
 
-Die laufende Version steht in der Seitenleiste beider Module unten links («Version 1.0.7») sowie in der Fusszeile der Startansicht. Ein Klick auf «Version …» sucht sofort bei GitHub nach einer neuen Version und meldet das Ergebnis unten rechts. Ist die Programmdatei auf dem PC älter als die laufende Version (z. B. nach einem Update), zeigt die Anzeige zusätzlich «Programmdatei …»; dann lohnt es sich, die neue Datei aus diesem Repository über die alte zu kopieren.
+Die laufende Version steht in der Seitenleiste beider Module unten links (z. B. «Version 1.0.8») sowie in der Fusszeile der Startansicht. Ein Klick auf «Version …» sucht sofort bei GitHub nach einer neuen Version und meldet das Ergebnis unten rechts. Ist die Programmdatei auf dem PC älter als die laufende Version (z. B. nach einem Update), zeigt die Anzeige zusätzlich «Programmdatei …»; dann lohnt es sich, die neue Datei aus diesem Repository über die alte zu kopieren.
 
 ## Archiv
 
