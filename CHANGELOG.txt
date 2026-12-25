@@ -1,5 +1,14 @@
 Änderungen der Sicherheitssoftware Zoo Basel
 
+## 1.1.1
+- Neu: Das Archiv zeigt nur noch EINEN Bereich – «abgeschlossene Anliegen» (abgeschlossene Anliegen und Entscheide ohne Massnahme). Der zweite Block «Abgeschlossene Massnahmen» ist entfallen; er war eine eigene Funktion der App und keine zweite Tabelle in der Excel.
+- Neu: Die App liest jetzt das Blatt «Archiv» der Excel-Datei mit. Meldungen, die nur dort stehen (z. B. 2026.010), erscheinen im Archiv mit Status und allen Details (Klick auf die Zeile öffnet eine schreibgeschützte Ansicht). Beim Export bleiben sie im Blatt «Archiv» erhalten.
+- Neu: Abgeschlossene Massnahmen bleiben im Bereich «Massnahmen» über den Statusfilter «Abgeschlossen» erreichbar (auch mit Suche).
+- Neu: Einheitliche Namen in beiden Modulen: Reto Lehmann (SiBe), Flurin Bär (SiBe), Pinkas Kopp (SiBe), Emma Vankerkom (SiBe Brandschutz), Michael Joss (SiBe Elektro), Henning Peters – angezeigt als Name mit Rollen-Etikett bzw. «Name – Rolle» in Listen, Filtern, Auswahlfeldern, Massnahmen-Notizen und Berichten.
+- Neu: Auswahlliste «Erfasst von» und «Zuweisen an» im Modul Meldungen & Massnahmen mit denselben Personen; in Berufsunfällen erscheinen die Personen in den Auswahlfeldern «Ersteller» und «Bearbeiter» ebenfalls mit vollem Namen und Rolle.
+- Hinweis: In der Excel-Datei wird weiterhin wie bisher gespeichert (Vorname im Modul Meldungen & Massnahmen, Kürzel in Berufsunfällen: RLE, FBA, PKO; neu EVK, MJO, HPE für Emma Vankerkom, Michael Joss und Henning Peters). Formatierung, Formeln und Auswahllisten der Excel bleiben unverändert.
+- Korrektur: «Flurin Baer» aus der Verweisliste wird als «Flurin Bär» angezeigt.
+
 ## 1.1.0
 - Neu: Das Menü «Einstellungen» ist jetzt eine eigene Seite statt eines Pop-up-Fensters – in beiden Modulen identisch (Knopf unten in der Seitenleiste, gleiche Karten und Infos).
 - Neu: Update-Ablauf wie beim Arbeitskleider-Tool: Läuft bereits eine neuere Version als die Programmdatei auf dem PC (z. B. nach einem Update), geht nach dem Start automatisch ein Fenster auf. Mit «Speicherort wählen & Datei ersetzen» wählen Sie die bisherige Sicherheitssoftware_Zoo_Basel.html im Tool-Ordner und bestätigen «Ersetzen» – die Datei wird direkt überschrieben, die Excel-Datei bleibt unverändert.

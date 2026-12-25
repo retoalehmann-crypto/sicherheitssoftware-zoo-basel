@@ -26,6 +26,8 @@ cellpatch_js = (B / 'cellpatch.js').read_text(encoding='utf-8')
 si = orig.index('<script>') + len('<script>')
 ei = orig.index('</script>')
 js = orig[si:ei]
+people_js = (B / 'people.js').read_text(encoding='utf-8')
+js = people_js + '\n' + js
 
 
 def rep(old, new, count=1):
@@ -83,7 +85,7 @@ if(typeof zbSetNav==='function')zbSetNav(k)
 if(k==='s'){tab=k;filter='';renderNav();$('#crumb').textContent='Einstellungen';$('.export').innerHTML=icon('d')+'Export';$('#app').innerHTML='<div class="section-title"><div><div class="eyebrow">System</div><h1>Einstellungen</h1><p>Excel-Datei, Programm-Update und Hinweise – für beide Module gleich.</p></div></div><div id="zbSetPage"></div>';if(typeof zbRenderSettings==='function')zbRenderSettings();return}
 tab=k;filter=f
 const a=k!=='m',g=k==='g',archive=k==='h',rep=k==='r'
-const meta={a:['Meldungen & Massnahmen','Eingang der Sicherheitsanliegen','Anliegen besprechen und direkt einer zuständigen Person zuweisen.'],m:['Meldungen & Massnahmen','Massnahmen','Aufgaben zuweisen, Termine verfolgen und Wirksamkeit prüfen.'],h:['Archiv','Archiv','Abgeschlossene Anliegen, Entscheide ohne Massnahme und abgeschlossene Massnahmen.'],g:['Risikobeurteilung','Gefährdungsmatrix','Risiko = Eintrittswahrscheinlichkeit (W) × Schadensausmass (S)'],r:['Berichte & Statistik','Berichte & Statistik','Überblick über offene Sicherheitsanliegen und Massnahmen – zum Besprechen, Drucken oder Ablegen.']}[k]
+const meta={a:['Meldungen & Massnahmen','Eingang der Sicherheitsanliegen','Anliegen besprechen und direkt einer zuständigen Person zuweisen.'],m:['Meldungen & Massnahmen','Massnahmen','Aufgaben zuweisen, Termine verfolgen und Wirksamkeit prüfen.'],h:['Archiv','Archiv','Abgeschlossene Anliegen und Entscheide ohne Massnahme – auch die Meldungen aus dem Blatt «Archiv» der Excel-Datei.'],g:['Risikobeurteilung','Gefährdungsmatrix','Risiko = Eintrittswahrscheinlichkeit (W) × Schadensausmass (S)'],r:['Berichte & Statistik','Berichte & Statistik','Überblick über offene Sicherheitsanliegen und Massnahmen – zum Besprechen, Drucken oder Ablegen.']}[k]
 renderNav()
 $('#crumb').textContent=meta[1]
 $('.export').innerHTML=icon('d')+'Export'
@@ -91,26 +93,42 @@ $('#app').innerHTML=`<div class="section-title"><div><div class="eyebrow">${meta
 if(g){$('#app').innerHTML+='<section class="panel mx-panel"><div class="panel-heading"><p>W = Eintrittswahrscheinlichkeit · S = Schadensausmass · Risiko = W × S</p></div>'+matrix(false)+'</section>';return}
 if(rep){$('#app').innerHTML='<div class="print-only print-head"><strong>Zoo Basel · Sicherheitsverwaltung</strong><span>Bericht «Offene Sicherheitsanliegen» · Stand '+date(today())+' · '+periodLabels[repPeriod]+'</span></div>'+$('#app').innerHTML+'<section class="panel report-toolbar">'+reportToolbar()+'</section><div id="report-body">'+reportBody()+'</div>';return}
 const cards=[['Im Eingang',inbox(db).length,'teal','a','open'],['Zur Sitzung',inbox(db).filter(r=>r[10]=='Zur Sitzung').length,'lavender','a','meet'],['Offene Massnahmen',db.m.filter(r=>r[8]!=done).length,'mint','m','open'],['Überfällig',db.m.filter(r=>deadline(r)=='Überfällig').length,'red','m','late']],tones={teal:'a',lavender:'c',mint:'m',red:'t'}
-$('#app').innerHTML+=`<section class="stat-grid">${cards.map(([l,n,tone,t,h])=>`<button class="stat-card ${f===h&&k===t?'sel':''}" onclick="go('${t}','${f===h&&k===t?'':h}')"><span class="stat-icon ${tone}">${icon(tones[tone])}</span><span class="stat-copy"><span>${l}</span><strong>${n}</strong></span><span class="stat-arrow">${icon('v')}</span></button>`).join('')}</section><section class="panel"><div class="filter-bar"><div class="search-box">${icon('s')}<input type="search" aria-label="Suchen" placeholder="${a?'Anliegen':'Massnahmen'} durchsuchen …" oninput="window.list()"></div>${[['Alle Status',a?(archive?states.slice(4):states.slice(0,4)):tasks], [a?'Alle Risikostufen':'Alle Prioritäten',a?risks:prior],[a?'Erfasst von':'Alle Zuständigen',[...new Set([...names,...db[a?'a':'m'].map(r=>r[a?3:5]).filter(Boolean),'Nicht angegeben'])]],a?['Alle Kategorien',[...new Set([...cats,...db.a.map(r=>r[5])])]]:['Alle Termine',['Überfällig','Im Termin','Termin fehlt','Erledigt']]].map(([l,v])=>`<select aria-label="${l}" onchange="window.list()"><option value="">${l}</option>${options(v)}</select>`).join('')}<button class="text-button" onclick="go('${k}')">${icon('f')}Zurücksetzen</button></div><div class="table-wrap"><table><thead><tr>${sortHead(a?['ID','Bereich / Anliegen','Meldedatum','Risiko','Status','Erfasst von',archive?'Details':'Zuweisung']:['ID','Massnahme / Ort','Anliegen','Priorität','Status','Zuständig','Termin'])}</tr></thead><tbody></tbody></table></div><div class="pagination foot"></div>${archive?`<section class="panel" style="margin-top:18px"><div class="filter-bar" style="cursor:default"><strong>Abgeschlossene Massnahmen</strong><span class="muted">Massnahmen mit Status «Abgeschlossen» – sie erscheinen nicht mehr unter «Massnahmen».</span></div><div class="table-wrap"><table><thead><tr><th scope="col">ID</th><th scope="col">Massnahme / Ort</th><th scope="col">Anliegen</th><th scope="col">Priorität</th><th scope="col">Zuständig</th><th scope="col">Abschlussdatum</th><th scope="col">Umsetzung / Wirksamkeit</th></tr></thead><tbody id="tbody-m"></tbody></table></div><div class="foot" id="foot-m"></div></section>`:''}`;
+$('#app').innerHTML+=`<section class="stat-grid">${cards.map(([l,n,tone,t,h])=>`<button class="stat-card ${f===h&&k===t?'sel':''}" onclick="go('${t}','${f===h&&k===t?'':h}')"><span class="stat-icon ${tone}">${icon(tones[tone])}</span><span class="stat-copy"><span>${l}</span><strong>${n}</strong></span><span class="stat-arrow">${icon('v')}</span></button>`).join('')}</section><section class="panel"><div class="filter-bar"><div class="search-box">${icon('s')}<input type="search" aria-label="Suchen" placeholder="${a?'Anliegen':'Massnahmen'} durchsuchen …" oninput="window.list()"></div>${[['Alle Status',a?(archive?states.slice(4):states.slice(0,4)):tasks], [a?'Alle Risikostufen':'Alle Prioritäten',a?risks:prior],[a?'Erfasst von':'Alle Zuständigen',personFilterList(a)],a?['Alle Kategorien',[...new Set([...cats,...db.a.map(r=>r[5])])]]:['Alle Termine',['Überfällig','Im Termin','Termin fehlt','Erledigt']]].map(([l,v],i)=>`<select aria-label="${l}" onchange="window.list()"><option value="">${l}</option>${options(v,'',i===2)}</select>`).join('')}<button class="text-button" onclick="go('${k}')">${icon('f')}Zurücksetzen</button></div><div class="table-wrap"><table><thead><tr>${sortHead(a?['ID','Bereich / Anliegen','Meldedatum','Risiko','Status',archive?'Erfasst / zuständig':'Erfasst von',archive?'Details':'Zuweisung']:['ID','Massnahme / Ort','Anliegen','Priorität','Status','Zuständig','Termin'])}</tr></thead><tbody></tbody></table></div><div class="pagination foot"></div>`;
 list()
 }
 function renderNav(){
-const c={a:inbox(db).length,m:db.m.filter(r=>r[8]!=done).length,h:db.a.filter(r=>!openA(r)).length+db.m.filter(r=>r[8]===done).length}
+const c={a:inbox(db).length,m:db.m.filter(r=>r[8]!=done).length,h:db.a.filter(r=>!openA(r)).length+archOnly().length}
 $('#main-nav').innerHTML=Object.keys(tabs).map(t=>`<button class="nav-item ${t===tab?'active':''}" data-tab="${t}" onclick="go('${t}')"><span class="nav-icon">${icon(t)}</span><span>${tabs[t]}</span>${c[t]?'<span class="badge badge-neutral">'+c[t]+'</span>':''}</button>`).join('')
 }""")
 
 replace_func('list', r"""function list(){
 const a=tab!=='m',q=$('.search-box input').value.toLowerCase().trim(),fs=[...document.querySelectorAll('.filter-bar select')].map(s=>s.value)
-const rows=visibleRows().filter(r=>(!filter||(filter==='meet'?r[10]==='Zur Sitzung':filter==='late'?deadline(r)==='Überfällig':a?openA(r):r[8]!=done))&&r.join(' ').toLowerCase().includes(q)&&fs.every((f,i)=>!f||f===[r[a?10:8],r[a?8:4],r[a?3:5]||'Nicht angegeben',a?r[5]:deadline(r)][i])).sort((x,y)=>sortRowsCompare(x,y,a?AS_KEYS:AM_KEYS))
+const rows=visibleRows().filter(r=>(!filter||(filter==='meet'?r[10]==='Zur Sitzung':filter==='late'?deadline(r)==='Überfällig':a?openA(r):(!fs[0]||r[8]===fs[0])&&(fs[0]===done||r[8]!==done)))&&r.join(' ').toLowerCase().includes(q)&&fs.every((f,i)=>!f||f===(i===2?(zbCode(r[a?3:5],'asgs')||'Nicht angegeben'):[r[a?10:8],r[a?8:4],r[a?3:5]||'Nicht angegeben',a?r[5]:deadline(r)][i]))).sort((x,y)=>sortRowsCompare(x,y,a?AS_KEYS:AM_KEYS))
 $('tbody').innerHTML=rows.map(r=>{
 let id=esc(r[0]),p=esc(r[a?3:5])
-return `<tr tabindex=0 data-id="${id}" onclick="edit(tab==='h'?'a':tab,this.dataset.id)" onkeydown="if(event.key==='Enter'&&event.target===this)this.click()"><td><span class="person-number">${id}</span></td><td class="subject" title="${esc(r[a?6:2])}"><strong>${esc(r[a?4:2])}</strong><small class="snippet">${esc(r[a?6:3])}</small></td><td>${a?esc(date(r[1])):r[1]?`<button class="text-button" data-source="${esc(r[1])}" onclick="event.stopPropagation();edit('a',this.dataset.source)">${esc(r[1])}</button>`:'<span class="muted">Nicht verknüpft</span>'}</td><td>${r[a?8:4]?risk(r[a?8:4]):'–'}</td><td>${badge(r[a?10:8])}</td><td>${p?person(p):'<span class="muted">–</span>'}</td><td>${a?(openA(r)?`<button class="row-action" onclick="event.stopPropagation();assign(this.closest('tr').dataset.id)">${icon('send')}Zuweisen</button>`:'<button class="text-button">Öffnen</button>'):esc(date(r[7]))+'<small'+(deadline(r)=='Überfällig'?' class="danger-text"':'')+'>'+deadline(r)+'</small>'}</td></tr>`}).join('')||`<tr class="empty-row"><td colspan="7"><div class="empty-state"><div class="empty-state-icon">${icon('s')}</div><strong>Keine passenden Einträge</strong><span>Suche oder Filter anpassen oder ein neues Anliegen erfassen.</span></div></td></tr>`
+return `<tr tabindex=0 data-id="${id}"${isArchX(r[0])?' data-arch="1"':''} onclick="openRow(this)" onkeydown="if(event.key==='Enter'&&event.target===this)this.click()"><td><span class="person-number">${id}</span></td><td class="subject" title="${esc(r[a?6:2])}"><strong>${esc(r[a?4:2])}</strong><small class="snippet">${esc(r[a?6:3])}</small></td><td>${a?esc(date(r[1])):r[1]?`<button class="text-button" data-source="${esc(r[1])}" onclick="event.stopPropagation();edit('a',this.dataset.source)">${esc(r[1])}</button>`:'<span class="muted">Nicht verknüpft</span>'}</td><td>${r[a?8:4]?risk(r[a?8:4]):'–'}</td><td>${badge(r[a?10:8])}</td><td>${p?person(p):'<span class="muted">–</span>'}</td><td>${a?(isArchX(r[0])?'<button class="text-button">Details</button>':openA(r)?`<button class="row-action" onclick="event.stopPropagation();assign(this.closest('tr').dataset.id)">${icon('send')}Zuweisen</button>`:'<button class="text-button">Öffnen</button>'):esc(date(r[7]))+'<small'+(deadline(r)=='Überfällig'?' class="danger-text"':'')+'>'+deadline(r)+'</small>'}</td></tr>`}).join('')||`<tr class="empty-row"><td colspan="7"><div class="empty-state"><div class="empty-state-icon">${icon('s')}</div><strong>Keine passenden Einträge</strong><span>Suche oder Filter anpassen oder ein neues Anliegen erfassen.</span></div></td></tr>`
 $('.foot').innerHTML='<span>'+rows.length+' von '+visibleRows().length+' Einträgen</span><button class="text-button" onclick="go(tab)">Filter zurücksetzen</button>'
-if(tab==='h')renderArchiveMassnahmen(q)
 sortMark()
 }
-function person(p){return '<span class="person-cell"><span class="avatar" style="background:'+avatarColor(p)+'">'+esc(p[0])+'</span><span>'+p+'</span></span>'}
-function avatarColor(seed){const palette=['#005c59','#547c6a','#866d9d','#cf9861','#4c87a5','#81908a','#497a65'];let hash=0;for(const c of String(seed||'0'))hash=(hash*31+c.charCodeAt(0))>>>0;return palette[hash%palette.length]}""")
+function person(p){return zbPersonHtml(p)}
+function openRow(tr){const id=tr.dataset.id;if(isArchX(id))archInfo(id);else edit(tab==='h'?'a':tab,id)}
+function personFilterList(a){
+ const codes=ZB_PEOPLE.map(p=>p[1]),extra=[]
+ for(const r of db[a?'a':'m']){const k=zbCode(r[a?3:5],'asgs');if(k&&!codes.includes(k)&&!extra.includes(k))extra.push(k)}
+ return [...codes,...extra,'Nicht angegeben']
+}
+function archOnly(){const ids=new Set(db.a.map(r=>r[0]));return (db.arch||[]).filter(o=>o.id&&!ids.has(o.id)).sort((x,y)=>y.id.localeCompare(x.id,undefined,{numeric:true}))}
+function isArchX(id){return archOnly().some(o=>o.id===id)}
+function archiveRows(){
+ return db.a.filter(r=>!openA(r)).concat(archOnly().map(o=>[o.id,o.datum||'','',o.zustaendig||'',o.bereich||'',o.kategorie||'',o.anliegen||'','',o.risiko||'','',o.status||done,'',''])).sort((x,y)=>y[0].localeCompare(x[0],undefined,{numeric:true}))
+}
+function archInfo(id){
+ const o=archOnly().find(x=>x.id===id);if(!o)return
+ const row=(l,v)=>'<div class="wide info-line"><b>'+esc(l)+'</b><span>'+esc(v||'–')+'</span></div>'
+ show('Archivierte Meldung '+id,'<div class="form pad">'+row('Meldedatum',date(o.datum))+row('Bereich / Ort',o.bereich)+row('Kategorie',o.kategorie)+row('Anliegen / Gefährdung',o.anliegen)+row('Risikostufe',o.risiko)+row('Status',o.status)+row('Massnahme(n)',o.massnahme)+row('Zuständig',zbLabel(o.zustaendig))+row('Abschlussdatum',date(o.abschluss))+row('Umsetzung / Nachweis',o.umsetzung)+row('Wirksamkeitskontrolle',o.wirksamkeit)+'<p class="wide muted">Diese Meldung steht im Blatt «Archiv» der Excel-Datei und wird hier nur angezeigt. Änderungen werden dort in Excel vorgenommen.</p></div><div class="end"><button type="button" onclick="dlg.close()">Schliessen</button></div>','Aus dem Blatt «Archiv» der Excel-Datei')
+}
+function avatarColor(seed){
+const palette=['#005c59','#547c6a','#866d9d','#cf9861','#4c87a5','#81908a','#497a65'];let hash=0;for(const c of String(seed||'0'))hash=(hash*31+c.charCodeAt(0))>>>0;return palette[hash%palette.length]}""")
 
 # ---------- matrix ----------
 replace_func('matrix', r"""function matrix(pick){
@@ -126,12 +144,27 @@ if(!dlg.open)dlg.showModal();dlg.scrollTop=0
 }""")
 
 rep(" return zip(parts)\n}",
-    " addArchiveSheet(parts,{a,m},day)\n return zip(parts)\n}\n" + filter_js + "\n" + archive_js + "\n")
+    " addArchiveSheet(parts,{a,m,x:(typeof db!=='undefined'&&db.arch)||[]},day)\n return zip(parts)\n}\n" + filter_js + "\n" + archive_js + "\n")
 
 rep("</form>`)\nlet form=$('form')",
     "</form>`,a?(id?'Meldung bearbeiten':'Neue Meldung erfassen'):(id?'Auftrag bearbeiten':'Neue Massnahme erfassen'))\nlet form=$('form')")
 rep("</div></form>`)\n bindPerson()",
     "</div></form>`,further?'Weitere Massnahme zum selben Anliegen':'Anliegen aus dem Eingang verteilen')\n bindPerson()")
+
+# ---------- Personen und Archiv (Ersetzungen im ASGS-Basis-Skript) ----------
+rep(" const preset=names.includes(value)?value:value?'Andere':''\n return `<label class=wide>Zuweisen an *<select id=person required><option value=\"\">Person wählen …</option>${options(names,preset)}</select></label>",
+    " const code=value&&zbPerson(value)?zbCode(value,'asgs'):''\n const preset=code||(value?'Andere':'')\n const codes=ZB_PEOPLE.map(p=>p[1]),extra=[...new Set(names.filter(n=>n!=='Andere'&&!codes.includes(n)&&!zbPerson(n)))]\n return `<label class=wide>Zuweisen an *<select id=person required><option value=\"\">Person wählen …</option>${options(codes,preset,1)}${options(extra,preset)}${options(['Andere'],preset)}</select></label>")
+rep("'<label>Erfasst von *<input name=f3 required list=authors value=\"'+esc(r[3])+'\"><datalist id=authors>'+options(names.filter(n=>n!=='Andere'))+'</datalist></label>'",
+    "authorField(r[3])")
+rep("'<div class=\"wide note\">Zuständig gemäss Massnahmen: '+esc([...new Set(linked(id).map(o=>o[5]))].join(', '))+'</div>'",
+    "'<div class=\"wide note\">Zuständig gemäss Massnahmen: '+esc([...new Set(linked(id).map(o=>o[5]))].map(zbLabel).join(', '))+'</div>'")
+rep("function visibleRows(){return tab==='a'?inbox(db):tab==='h'?db.a.filter(r=>!openA(r)):db.m.filter(r=>r[8]!==done)}",
+    "// Massnahmen: offene immer; mit Statusfilter «Abgeschlossen» alle, damit abgeschlossene Massnahmen (wie bisher im Archiv-Block) über den Filter erreichbar bleiben.\nfunction visibleRows(){return tab==='a'?inbox(db):tab==='h'?archiveRows():db.m.filter(r=>r[8]!==done||(document.querySelector('.filter-bar select')||{}).value===done)}")
+rep("'Massnahme '+v[0]+' abgeschlossen – im Archiv abgelegt'",
+    "'Massnahme '+v[0]+' abgeschlossen – über den Statusfilter «Abgeschlossen» in den Massnahmen sichtbar'")
+# Erfasst von: Personen mit Name und Rolle (gespeichert wird der Vorname wie in der Excel-Auswahlliste)
+rep("function bindPerson(){",
+    "function authorField(v){const code=zbPerson(v)?zbCode(v,'asgs'):String(v||'');const codes=ZB_PEOPLE.map(p=>p[1]),extra=[...new Set(names.filter(n=>n!=='Andere'&&!zbPerson(n)&&n!==code))];if(code&&!codes.includes(code)&&!extra.includes(code))extra.push(code);return '<label>Erfasst von *<select name=f3 id=f3 required><option value=\"\">– bitte wählen –</option>'+options([...codes,...extra],code,1)+'</select></label>'}\nfunction bindPerson(){")
 
 # ---------- status ----------
 replace_func('updateStatus', r"""function updateStatus(){
@@ -145,7 +178,7 @@ if(typeof zbUpdateDirty==='function')zbUpdateDirty()
 
 # ---------- landing ----------
 replace_func('start', r"""function start(){
-db={a:[],m:[]};names.splice(0,names.length,'Andere');dirty=false;sourceName='';fileLoaded=false;expVersion=0;urgentText='';sharingText='';notes=[];dlg.replaceChildren();$('#notes').textContent='';$('#notes').hidden=true
+db={a:[],m:[],arch:[]};names.splice(0,names.length,'Andere');dirty=false;sourceName='';fileLoaded=false;expVersion=0;urgentText='';sharingText='';notes=[];dlg.replaceChildren();$('#notes').textContent='';$('#notes').hidden=true
 template={...TEMPLATE_ORIG};baseline=TEMPLATE_ORIG['xl/sharedStrings.xml'];sheetBase=[...ORIG_SHEETS];ASGS_PATHS=['xl/worksheets/sheet1.xml','xl/worksheets/sheet2.xml'];combo=false
 $('.export').hidden=true;$('#main-nav').innerHTML='';$('#crumb').textContent='Start';$('#msg').innerHTML='';$('#msg').classList.remove('show');closeSidebar();updateStatus()
 document.body.classList.add('landing-mode')
@@ -167,7 +200,7 @@ zone.ondrop=e=>{e.preventDefault();zone.classList.remove('over');if(e.dataTransf
 
 replace_func('begin', r"""function begin(result={data:{a:[],m:[]},people:['Andere'],warnings:[],urgent:''},name='Neue Arbeitsmappe'){
 try{if(typeof zbMeta==='function')zbMeta(name,(result&&result.size)||(typeof file!=='undefined'&&file&&file.size)||0)}catch(e){}
-db=result.data;sourceName=name;dirty=false;fileLoaded=true;expVersion=nextVersion(name);notes=result.warnings;urgentText=result.urgent;sharingText=result.sharing||'';dlg.replaceChildren()
+db=result.data;db.arch=result.arch||[];sourceName=name;dirty=false;fileLoaded=true;expVersion=nextVersion(name);notes=result.warnings;urgentText=result.urgent;sharingText=result.sharing||'';dlg.replaceChildren()
 if(result.parts&&result.s1&&result.s2&&result.parts[result.s1]&&result.parts[result.s2]){template=result.parts;ASGS_PATHS=[result.s1,result.s2];sheetBase=[template[result.s1],template[result.s2]];if(template['xl/sharedStrings.xml'])baseline=template['xl/sharedStrings.xml'];combo=/Sicherheitssoftware|Ereignisprotokoll/i.test(name);if(result.hasBU)notes=notes.concat(['Die Datei enthält auch das Ereignisprotokoll (BU) – diese Blätter werden beim Export unverändert mitgeführt.'])}
 names.splice(0,names.length,...result.people)
 document.body.classList.remove('landing-mode');closeSidebar()
@@ -204,8 +237,8 @@ rep("window.addEventListener('beforeunload',",
     "function sortTh(i){if(sortState.col===i)sortState.dir=-sortState.dir;else sortState={col:i,dir:1};if(typeof list==='function')list()}\n" +
     "function sortHead(labels){return labels.map((t,i)=>'<th scope=\"col\" data-col=\"'+i+'\" onclick=\"sortTh('+i+')\" onkeydown=\"if(event.target===this&&(event.key===\\'Enter\\'||event.key===\\' \\')){event.preventDefault();sortTh('+i+')}\"><span>'+esc(t)+'</span><span class=\"sort-ind\" aria-hidden=\"true\"></span></th>').join('')}\n" +
     "function sortMark(){document.querySelectorAll('th[data-col]').forEach(th=>{const i=Number(th.dataset.col),on=i===sortState.col;th.setAttribute('aria-sort',on?(sortState.dir>0?'ascending':'descending'):'none');th.classList.toggle('sorted',on);th.querySelector('.sort-ind').textContent=on?(sortState.dir>0?'▲':'▼'):'↕'})}\n" +
-    "const AS_KEYS=[r=>r[0],r=>(r[4]+' '+r[6]).toLowerCase(),r=>r[1],r=>risks.indexOf(r[8]),r=>states.indexOf(r[10]),r=>r[3]||'',()=>'']\n"
-    "const AM_KEYS=[r=>r[0],r=>(r[2]+' '+r[3]).toLowerCase(),r=>r[1],r=>prior.indexOf(r[4]),r=>tasks.indexOf(r[8]),r=>r[5]||'',r=>r[7]||'']\n"
+    "const AS_KEYS=[r=>r[0],r=>(r[4]+' '+r[6]).toLowerCase(),r=>r[1],r=>risks.indexOf(r[8]),r=>states.indexOf(r[10]),r=>zbName(r[3]),()=>'']\n"
+    "const AM_KEYS=[r=>r[0],r=>(r[2]+' '+r[3]).toLowerCase(),r=>r[1],r=>prior.indexOf(r[4]),r=>tasks.indexOf(r[8]),r=>zbName(r[5]),r=>r[7]||'']\n"
     "let expVersion=0\n"
     "const todayCompact=()=>today().replaceAll('-','')\n"
     "function nextVersion(name){const m=String(name||'').match(/_(\\d{4}-\\d{2}-\\d{2}|\\d{8})(?:_(\\d{2}))?\\.[a-z]+$/i);if(!m)return 0;const d=m[1].replaceAll('-','');return d===todayCompact()?Number(m[2]||0)+1:0}\n"
@@ -232,8 +265,8 @@ rep("const key='xl/worksheets/sheet'+num+'.xml',table='xl/tables/table'+num+'.xm
     "const key=ASGS_PATHS[num-1],table='xl/tables/table'+num+'.xml'")
 rep("if(task)parts['xl/calcChain.xml']=", "if(task&&parts['xl/calcChain.xml'])parts['xl/calcChain.xml']=")
 rep("Bitte eine ASGS-Datei im Format .xlsx bis 25 MB wählen.", "Bitte eine Excel-Datei (.xlsx) bis 25 MB wählen.")
-rep(" return {data,people:[...people,'Andere'],warnings,urgent,sharing}",
-    " return {data,people:[...people,'Andere'],warnings,urgent,sharing,parts:await readBaseParts(file,buffer),"
+rep(" return {data,people:[...people,'Andere'],warnings,urgent,sharing,arch}",
+    " return {data,people:[...people,'Andere'],warnings,urgent,sharing,arch,parts:await readBaseParts(file,buffer),"
     "s1:sheets.get('sicherheitsanliegen'),s2:sheets.get('massnahmen'),hasBU:sheets.has('bu und beinaheereignisse')}")
 rep("const baseline=template['xl/sharedStrings.xml']\nconst sheetBase=[template['xl/worksheets/sheet1.xml'],template['xl/worksheets/sheet2.xml']]",
     "const ORIG_SHEETS=[TEMPLATE_ORIG['xl/worksheets/sheet1.xml'],TEMPLATE_ORIG['xl/worksheets/sheet2.xml']]\n"

@@ -133,6 +133,11 @@ tr[data-id]:focus-visible{outline:3px solid #80c9ab;outline-offset:-3px}
 td.subject strong{display:block;max-width:20vw;overflow:hidden;text-overflow:ellipsis}
 .snippet{display:block;max-width:20vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8b9b96!important}
 .person-cell{display:flex;align-items:center;gap:9px;min-width:0}
+.person-text{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.person-role{color:#627478;font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info-line{display:flex;gap:16px;justify-content:space-between;border-bottom:1px solid #edf2f0;padding:7px 0}
+.info-line b{color:#627478;font-weight:600;flex:0 0 auto}
+.info-line span{text-align:right;overflow-wrap:anywhere}
 .avatar{width:28px;height:28px;border-radius:8px;display:inline-grid;place-items:center;color:#fff;font-size:10px;font-weight:800;flex:0 0 28px}
 .person-number{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#186b60;background:#edf7f2;padding:4px 6px;border-radius:4px;font-size:12px;font-weight:650}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:750;white-space:nowrap}

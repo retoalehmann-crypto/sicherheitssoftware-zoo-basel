@@ -13,7 +13,7 @@ Die Erlaubnis für die verbundene Datei speichert der Browser je Rechner. Muss m
 
 ## Version und Update-Prüfung
 
-Die laufende Version steht in der Seitenleiste beider Module unten links (z. B. «Version 1.1.0») sowie in der Fusszeile der Startansicht. Ein Klick auf «Version …» sucht sofort bei GitHub nach einer neuen Version und meldet das Ergebnis unten rechts. Ist die Programmdatei auf dem PC älter als die laufende Version (z. B. nach einem Update), zeigt die Anzeige zusätzlich «Programmdatei …» und das Fenster zum Ersetzen der Programmdatei geht nach dem Start automatisch auf (siehe «Updates»).
+Die laufende Version steht in der Seitenleiste beider Module unten links (z. B. «Version 1.1.1») sowie in der Fusszeile der Startansicht. Ein Klick auf «Version …» sucht sofort bei GitHub nach einer neuen Version und meldet das Ergebnis unten rechts. Ist die Programmdatei auf dem PC älter als die laufende Version (z. B. nach einem Update), zeigt die Anzeige zusätzlich «Programmdatei …» und das Fenster zum Ersetzen der Programmdatei geht nach dem Start automatisch auf (siehe «Updates»).
 
 ## Einstellungen
 
@@ -22,8 +22,12 @@ Die laufende Version steht in der Seitenleiste beider Module unten links (z. B. 
 Solange Änderungen noch nicht in der Excel-Datei gespeichert sind, erscheint oben ein roter Hinweis mit dem Knopf «Jetzt speichern», der die verbundene Datei ohne Dialog aktualisiert.
 
 ## Archiv
+Das Archiv zeigt genau einen Bereich: alle abgeschlossenen Anliegen (Status «Abgeschlossen» oder «Keine Massnahme»). Zusätzlich liest die App das Blatt «Archiv» der Excel-Datei mit; Meldungen, die nur dort stehen, erscheinen im Archiv mit Status und allen Angaben und lassen sich per Klick schreibgeschützt ansehen – geändert werden sie weiterhin in Excel. Beim Export bleiben diese Meldungen im Blatt «Archiv» erhalten.
 
-Anliegen mit Status «Abgeschlossen» oder «Keine Massnahme» stehen im Archiv. Eine Massnahme mit Status «Abgeschlossen» verlässt die Ansicht «Massnahmen» automatisch und erscheint im Archiv unter «Abgeschlossene Massnahmen». In der Excel-Datei bleiben Massnahmen mit ihrem Status im Blatt «Massnahmen»; das Blatt «Archiv» enthält weiterhin die archivierten Meldungen.
+Eine Massnahme mit Status «Abgeschlossen» verlässt die Ansicht «Massnahmen» automatisch; sie bleibt über den Statusfilter «Abgeschlossen» (mit Suche) erreichbar. In der Excel-Datei stehen Massnahmen mit ihrem Status im Blatt «Massnahmen».
+
+## Personen
+In beiden Modulen wird dieselbe Liste verwendet: Reto Lehmann (SiBe), Flurin Bär (SiBe), Pinkas Kopp (SiBe), Emma Vankerkom (SiBe Brandschutz), Michael Joss (SiBe Elektro), Henning Peters. Die Anzeige erfolgt mit vollem Namen und Rolle («Name – Rolle», in Tabellen mit Rollen-Etikett); zusätzlich erscheinen die Einträge der Verweislisten aus der Excel. Gespeichert wird in der Excel wie bisher: Vorname im Modul Meldungen & Massnahmen, Kürzel in Berufsunfällen (RLE, FBA, PKO, EVK, MJO, HPE). Die Auswahllisten der Excel-Datei bleiben unverändert.
 
 ## Speichern und Export
 
@@ -64,6 +68,7 @@ Benötigt Python 3 für die Build-Skripte.
 | `src/build/combined.py` | Baut die gemeinsame App aus den beiden Modulen |
 | `src/build/build.py`, `asgs_base.js`, `report.js`, `archive.js` | Modul Meldungen & Massnahmen |
 | `src/build/build_bu.py`, `bu/` | Modul Ereignisprotokoll Berufsunfälle |
+| `src/build/people.js` | Gemeinsame Personenliste beider Module |
 | `src/build/filedb.js` | Verbundene Excel-Datei (Auswahl, automatisches Laden, Speichern) |
 | `src/build/excel.js`, `cellpatch.js` | Export, der nur Zellinhalte verändert |
 | `src/build/bridge.js` | Austausch der Datei zwischen den Modulen |

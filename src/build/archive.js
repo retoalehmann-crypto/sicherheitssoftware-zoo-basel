@@ -29,11 +29,14 @@ const r=(rels.match(new RegExp('<Relationship\\b[^>]*\\bId="'+rid+'"[^>]*>'))||[
 const t=(r.match(/\bTarget="([^"]+)"/)||[])[1];if(!t||/^https?:/i.test(t))return null
 return t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'')
 }
-function addArchiveSheet(parts,{a,m},day){
+function addArchiveSheet(parts,{a,m,x},day){
 const uniq=v=>[...new Set(v.filter(Boolean))].join('; ')
+/* Meldungen aus der App (abgeschlossene Anliegen) + Meldungen, die nur im Blatt «Archiv» stehen (z. B. in Excel archiviert) */
+const known=new Set(a.map(r=>r[0]))
+const extra=(x||[]).filter(o=>o&&o.id&&!known.has(o.id)).map(o=>[o.id,o.datum||'',o.bereich||'',o.kategorie||'',o.anliegen||'',o.risiko||'',o.status||'Abgeschlossen',o.massnahme||'',o.zustaendig||'',o.abschluss||'',o.umsetzung||'',o.wirksamkeit||''])
 const rows=a.filter(r=>!openA(r)).sort((x,y)=>y[0].localeCompare(x[0],undefined,{numeric:true})).map(r=>{
 const t=m.filter(x=>x[1]===r[0]),done=t.filter(x=>x[8]==='Abgeschlossen').map(x=>x[12]).filter(Boolean).sort().pop()||''
-return [r[0],r[1],r[4],r[5],r[6],r[8],r[10],uniq(t.map(x=>x[2])),uniq(t.map(x=>x[5])),done,uniq(t.map(x=>x[10])),uniq(t.map(x=>x[11]))]})
+return [r[0],r[1],r[4],r[5],r[6],r[8],r[10],uniq(t.map(x=>x[2])),uniq(t.map(x=>x[5])),done,uniq(t.map(x=>x[10])),uniq(t.map(x=>x[11]))]}).concat(extra).sort((x,y)=>y[0].localeCompare(x[0],undefined,{numeric:true}))
 const existing=archivePartPath(parts)
 if(existing){patchArchive(parts,existing,rows,day);return}
 parts['xl/worksheets/sheet5.xml']=archiveSheet(rows,day,parts)

@@ -10,7 +10,7 @@ let db,tab='a',filter='',timer
 function toast(t){$('#msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',6000)}
 function badge(v){return '<span class="tag '+({Neu:'blue','Zur Sitzung':'violet','In Abklärung':'blue',Zugewiesen:'amber',Abgeschlossen:'green','In Arbeit':'blue',Offen:'amber','Wirksamkeit prüfen':'violet'})[v]+'">'+esc(v)+'</span>'}
 function risk(v){let n=v==='Sofort'?4:risks.indexOf(v);return '<span class="risk '+cl[n]+'">'+(n>0?'<i>'+[1,2,3,4].map(j=>'<em style="height:'+(2+j*3)+'px;opacity:'+(j<=n?1:.2)+'"></em>').join('')+'</i>':'')+esc(v)+'</span>'}
-const options=(a,v)=>a.map(x=>'<option '+(v===x?'selected':'')+' value="'+esc(x)+'">'+esc(x||'–')+'</option>').join('')
+const options=(a,v,p)=>a.map(x=>'<option '+(v===x?'selected':'')+' value="'+esc(x)+'">'+esc((p&&x&&typeof zbLabel==='function'?zbLabel(x):x)||'–')+'</option>').join('')
 function visibleRows(){return tab==='a'?inbox(db):tab==='h'?db.a.filter(r=>!openA(r)):db.m.filter(r=>r[8]!==done)}
 function go(k,f=''){
 tab=k;filter=f
@@ -330,7 +330,7 @@ async function readBook(file){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||!Number.isFinite(Date.parse(iso))||new Date(iso).toISOString().slice(0,10)!==iso)fail('Ungültiges Datum in '+pos+'.')
   return iso
  }
- const data={a:[],m:[]},people=new Set(),warnings=[]
+ const data={a:[],m:[]},arch=[],people=new Set(),warnings=[]
  let urgent='',sharing=''
  for(const k of ['a','m']){
   const task=k==='m',name=task?'Massnahmen':'Sicherheitsanliegen'
@@ -380,6 +380,33 @@ async function readBook(file){
   }
   if(pending.length)warnings.push(name+' · '+pending.length+' fehlende ID automatisch ergänzt.')
  }
+ /* Blatt «Archiv» (archivierte Meldungen) mitlesen – wird nur angezeigt, nie in diese Spalten zurückgeschrieben */
+ if(sheets.has('archiv')){
+  const keys=['id','datum','bereich','kategorie','anliegen','risiko','status','massnahme','zustaendig','abschluss','umsetzung','wirksamkeit'],seen=new Set()
+  let head=false
+  try{
+   const doc=await xml(sheets.get('archiv'))
+   for(const row of all(doc,'row')){
+    const n=Number(attr(row,'r'));if(n<4)continue
+    const result=Array(12).fill('')
+    for(const c of all(row,'c')){
+     const ref=attr(c,'r'),j=ref.charCodeAt(0)-65
+     if(j<0||j>=12||!/^[A-L]\d+$/.test(ref))continue
+     let v=''
+     try{v=String(value(c)||'')}catch(e){v=''}
+     v=v.trim()
+     if(n>4&&v&&(j===1||j===9)){try{v=dateValue(v,'Archiv '+ref)}catch(e){ }}
+     if(n>4&&j===0&&['','n'].includes(attr(c,'t'))&&/^\d{4}\.\d+$/.test(v)&&Math.abs(Number(v)*1000-Math.round(Number(v)*1000))<0.00001)v=Number(v).toFixed(3)
+     result[j]=v
+    }
+    if(n===4){head=/meldung|^id$/i.test(result[0]||'');continue}
+    if(!head||!/^\d{4}\.\d+$/.test(result[0]||'')||seen.has(result[0]))continue
+    seen.add(result[0])
+    const o={};keys.forEach((k,i)=>o[k]=result[i]);arch.push(o)
+   }
+  }catch(e){warnings.push('Das Blatt «Archiv» konnte nicht gelesen werden.')}
+  if(arch.length)warnings.push('Blatt «Archiv»: '+arch.length+(arch.length===1?' archivierte Meldung':' archivierte Meldungen')+' mitgelesen.')
+ }
  if(sheets.has('anleitung')){
   const doc=await xml(sheets.get('anleitung'))
   const cell=all(doc,'c').find(c=>attr(c,'r')==='B6')
@@ -391,7 +418,7 @@ async function readBook(file){
  people.delete('Andere')
  const missing=data.m.filter(r=>r[1]&&!data.a.some(a=>a[0]===r[1]))
  if(missing.length)warnings.push('Massnahmen ohne passende Anliegen-ID prüfen: '+missing.map(r=>r[0]).join(', '))
- return {data,people:[...people,'Andere'],warnings,urgent,sharing}
+ return {data,people:[...people,'Andere'],warnings,urgent,sharing,arch}
 }
 let dirty=false,sourceName='',busy=false,urgentText='',sharingText='',notes=[]
 const baseline=template['xl/sharedStrings.xml']

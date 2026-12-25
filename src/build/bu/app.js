@@ -23,7 +23,7 @@ function nextId(){const n=Math.max(0,...db.e.map(e=>Number(String(e.id).replace(
 function updateStatus(){$('#source').textContent=sourceName||'Keine Datei geöffnet';$('#source').title=sourceName;$('#fileavatar').textContent=sourceName?(sourceName.split('.').pop().slice(0,2).toUpperCase()||'XL'):'–';$('#change').textContent=dirty?'Änderungen nicht gespeichert':fileLoaded?(fileHandle?'Mit Excel-Datei verbunden':'Datei geladen'):'';$('#change').className=dirty?'pending':'';if(typeof zbUpdateDirty==='function')zbUpdateDirty()}
 function zbCount(){return db.e.length+' Ereignisse'}
 
-const EKEYS_SORT=[e=>e.id,e=>e.datum||'',e=>e.art||'',e=>(e.person||'').toLowerCase(),e=>e.objekt||'',e=>e.dienst||'',e=>isOpen(e)?statusRank(e.status):0,e=>e.adatum||'',e=>e.bearbeiter||'']
+const EKEYS_SORT=[e=>e.id,e=>e.datum||'',e=>e.art||'',e=>(e.person||'').toLowerCase(),e=>e.objekt||'',e=>e.dienst||'',e=>isOpen(e)?statusRank(e.status):0,e=>e.adatum||'',e=>zbName(e.bearbeiter)]
 function go(k,f=''){
 closeSidebar()
 if(typeof zbSetNav==='function')zbSetNav(k)
@@ -53,7 +53,14 @@ $('tbody').innerHTML=rows.map(e=>`<tr tabindex="0" data-id="${esc(e.id)}" onclic
 $('.foot').innerHTML='<span>'+rows.length+' von '+visible().length+' Einträgen</span><button class="text-button" onclick="go(tab)">Filter zurücksetzen</button>'
 sortMark()
 }
-function person(p){return '<span class="person-cell"><span class="avatar" style="background:'+avatarColor(p)+'">'+esc(p[0])+'</span><span>'+esc(p)+'</span></span>'}
+function person(p){return zbPersonHtml(p)}
+/* Personen-Auswahl: gemeinsame SiBe-Liste (Kürzel aus dem Blatt «Verweislisten») + übrige Listen-Einträge */
+function personSel(key,v){
+ const l=db.v[key]||[],opts=ZB_PEOPLE.map(p=>[p[0],zbLabel(p[0])])
+ for(const x of l)if(!zbPerson(x[0]))opts.push([x[0],x[1]?x[0]+' – '+x[1]:x[0]])
+ if(v&&!opts.some(o=>o[0]===v))opts.push([v,zbLabel(v)])
+ return '<select name="'+key+'"><option value="">– bitte wählen –</option>'+opts.map(([k,n])=>'<option value="'+esc(k)+'"'+(k===v?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'}
+const listName=(key,x)=>(key==='ersteller'||key==='bearbeiter')&&zbPerson(x[0])?zbLabel(x[0]):x[1]
 function avatarColor(seed){const palette=['#005c59','#547c6a','#866d9d','#cf9861','#4c87a5','#81908a','#497a65'];let hash=0;for(const c of String(seed||'0'))hash=(hash*31+c.charCodeAt(0))>>>0;return palette[hash%palette.length]}
 
 // ---------- Übersicht ----------
@@ -70,7 +77,7 @@ return `<div class="report-grid"><section class="panel chart-panel"><div class="
 // ---------- Verweislisten ----------
 const LIST_DEFS=[['ersteller','Ersteller','Kürzel, z. B. RLE'],['bearbeiter','Bearbeiter','Kürzel der SiBe'],['art','Art','Kürzel und Bedeutung'],['kuratorium','Kuratorium','Kürzel und Name'],['objekt','Objekt','Kürzel und Bezeichnung'],['dienst','Dienst','Dienstbereich'],['status','Status','Bearbeitungsstatus']]
 function lists(){
-const card=(key,title,ph)=>`<section class="panel list-card"><div class="panel-heading"><div><h2>${title}</h2><p>${db.v[key].length} Einträge · Spalte «Verweislisten»</p></div></div><div class="list-rows">${db.v[key].map((x,i)=>`<div class="list-row"><span class="person-number">${esc(x[0])}</span>${x[1]?'<span class="list-name">'+esc(x[1])+'</span>':'<span></span>'}<button class="icon-button" title="Eintrag entfernen" aria-label="Entfernen" onclick="delV('${key}',${i})">${icon('x')}</button></div>`).join('')||'<p class="muted">Keine Einträge.</p>'}</div><form class="list-add" onsubmit="addV(event,'${key}')"><input name="k" required placeholder="${ph}" aria-label="${title}"><input name="n" placeholder="Bezeichnung (optional)" aria-label="Bezeichnung"><button class="row-action" type="submit">${icon('plus')}Hinzufügen</button></form></section>`
+const card=(key,title,ph)=>`<section class="panel list-card"><div class="panel-heading"><div><h2>${title}</h2><p>${db.v[key].length} Einträge · Spalte «Verweislisten»</p></div></div><div class="list-rows">${db.v[key].map((x,i)=>`<div class="list-row"><span class="person-number">${esc(x[0])}</span>${listName(key,x)?'<span class="list-name">'+esc(listName(key,x))+'</span>':'<span></span>'}<button class="icon-button" title="Eintrag entfernen" aria-label="Entfernen" onclick="delV('${key}',${i})">${icon('x')}</button></div>`).join('')||'<p class="muted">Keine Einträge.</p>'}</div><form class="list-add" onsubmit="addV(event,'${key}')"><input name="k" required placeholder="${ph}" aria-label="${title}"><input name="n" placeholder="Bezeichnung (optional)" aria-label="Bezeichnung"><button class="row-action" type="submit">${icon('plus')}Hinzufügen</button></form></section>`
 return `<div class="notice-soft">${icon('e')}Änderungen an den Listen gelten beim Export auch in den Dropdown-Auswahllisten der Excel-Datei.</div><div class="list-grid">${LIST_DEFS.map(([k,t,p])=>card(k,t,p)).join('')}</div><section class="panel"><div class="report-table-head panel-heading"><div><h2>Objekte aus der Vorlage</h2><p>${db.obj.length} Einträge · Blatt «Objekte» (wird unverändert exportiert)</p></div></div><div class="table-wrap table-scroll"><table class="report-table"><thead><tr><th>Laufnummer</th><th>Name</th><th>ID</th><th>Gesamtplanung</th><th>Status</th></tr></thead><tbody>${db.obj.map(o=>`<tr><td>${esc(o.nr)}</td><td><strong>${esc(o.name)}</strong></td><td>${esc(o.id)}</td><td>${esc(o.bez)}</td><td>${esc(o.aktiv)}</td></tr>`).join('')}</tbody></table></div></section>`
 }
 function addV(ev,key){ev.preventDefault();const f=ev.target,k=f.k.value.trim(),n=f.n.value.trim();if(!k)return;if(db.v[key].some(x=>x[0].toLowerCase()===k.toLowerCase())){toast('«'+k+'» ist bereits vorhanden.','Eintrag vorhanden');return}db.v[key].push([k,n]);dirty=true;updateStatus();go('l');toast('«'+k+'» zu '+LIST_DEFS.find(d=>d[0]===key)[1]+' hinzugefügt.')}
@@ -81,7 +88,8 @@ function show(title,body,sub=''){
 dlg.innerHTML='<div class="edge"><div><h2>'+esc(title)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div><button aria-label="Schliessen" class="icon-button" onclick="if(!saving)dlg.close()">'+icon('x')+'</button></div>'+body
 if(!dlg.open)dlg.showModal();dlg.scrollTop=0
 }
-const sel=(key,v,req=false)=>{const l=db.v[key]||[],all=l.some(x=>x[0]===v)||!v?l:[...l,[v,'']];return '<select name="'+key+'"'+(req?' required':'')+'><option value="">– bitte wählen –</option>'+all.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===v?' selected':'')+'>'+esc(x[1]?x[0]+' – '+x[1]:x[0])+'</option>').join('')+'</select>'}
+const sel=(key,v,req=false)=>(key==='ersteller'||key==='bearbeiter')?personSel(key,v):(selBase(key,v,req))
+const selBase=(key,v,req=false)=>{const l=db.v[key]||[],all=l.some(x=>x[0]===v)||!v?l:[...l,[v,'']];return '<select name="'+key+'"'+(req?' required':'')+'><option value="">– bitte wählen –</option>'+all.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===v?' selected':'')+'>'+esc(x[1]?x[0]+' – '+x[1]:x[0])+'</option>').join('')+'</select>'}
 function edit(id=''){
 const isNew=!id
 const e=id?db.e.find(x=>x.id===id):null
@@ -98,7 +106,7 @@ ${f('person','Betroffene Person','<input value="'+esc(r.person||'')+'" placehold
 ${f('objekt','Objekt',sel('objekt',r.objekt))}
 ${f('kuratorium','Kuratorium',sel('kuratorium',r.kuratorium))}
 ${f('dienst','Dienst',sel('dienst',r.dienst))}
-${f('meldestelle','Meldestelle','<input value="'+esc(r.meldestelle||'')+'" list="meldStellen" placeholder="z. B. HR oder Name">')}<datalist id="meldStellen">${[...new Set([...db.v.bearbeiter.map(x=>x[0]),...db.v.ersteller.map(x=>x[0])])].map(x=>'<option>'+esc(x)+'</option>').join('')}</datalist>
+${f('meldestelle','Meldestelle','<input value="'+esc(r.meldestelle||'')+'" list="meldStellen" placeholder="z. B. HR oder Name">')}<datalist id="meldStellen">${[...new Set([...db.v.bearbeiter.map(x=>x[0]),...db.v.ersteller.map(x=>x[0])])].map(x=>'<option>'+esc(zbLabel(x))+'</option>').join('')}</datalist>
 ${f('beschrieb','Beschrieb','<textarea rows="4">'+esc(r.beschrieb||'')+'</textarea>','wide')}
 <div class="wide form-divider">Bearbeitung Ereignis</div>
 ${f('bdatum','Bearbeitungsdatum','<input type="date" value="'+esc(r.bdatum||'')+'">')}
