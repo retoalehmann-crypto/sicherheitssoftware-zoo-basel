@@ -1,9 +1,12 @@
 {
-  "version": "1.0.8",
-  "datum": "2026-12-24",
+  "version": "1.0.9",
+  "datum": "2026-12-25",
   "datei": "Sicherheitssoftware_Zoo_Basel.html",
-  "sha256": "89493d5e06ab97cd4eb665b70dc42829317dce38ff8f91c06885b3d297526c28",
+  "sha256": "f1c05a204bf563b5cd21ccb1886cb948a847b439a898efaafb63a2a62340da0b",
   "notizen": [
-    "Korrektur: Der Dialog «Neues Ereignis» (Berufsunfälle) hat wieder seitliche Abstände und sieht nicht mehr abgeschnitten aus."
+    "Neu: Oben erscheint ein roter Hinweis, solange Änderungen noch nicht in die Excel-Datei gespeichert sind – mit Knopf «Jetzt speichern».",
+    "Neu: Menü «Einstellungen» in beiden Modulen (identisch): zeigt die verbundene Excel-Datei, Ablageort, Grösse und zuletzt geladen; dort lässt sich eine andere Datei wählen, die verbundene Datei neu laden und nach Updates suchen.",
+    "Neu: Der Update-Hinweis sagt deutlich, dass die neue Version die bestehende App ersetzt (mit Nachfrage vor der Installation); die Excel-Datei bleibt unverändert.",
+    "Korrektur: Die Versionsanzeige wird nach einer manuellen Update-Prüfung jetzt wirklich aktualisiert."
   ]
 }

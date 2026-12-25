@@ -20,7 +20,8 @@ function openSidebar(){document.body.classList.add('sidebar-open')}
 function closeSidebar(){document.body.classList.remove('sidebar-open')}
 function moduleHint(){toast('Weitere Module laufen vorerst als eigenständige Anwendungen und werden zu einem späteren Zeitpunkt angebunden.','Weitere Module')}
 function nextId(){const n=Math.max(0,...db.e.map(e=>Number(String(e.id).replace(/\D/g,''))||0));return 'ID_'+String(n+1).padStart(4,'0')}
-function updateStatus(){$('#source').textContent=sourceName||'Keine Datei geöffnet';$('#source').title=sourceName;$('#fileavatar').textContent=sourceName?(sourceName.split('.').pop().slice(0,2).toUpperCase()||'XL'):'–';$('#change').textContent=dirty?'Änderungen nicht gespeichert':fileLoaded?(fileHandle?'Mit Excel-Datei verbunden':'Datei geladen'):'';$('#change').className=dirty?'pending':''}
+function updateStatus(){$('#source').textContent=sourceName||'Keine Datei geöffnet';$('#source').title=sourceName;$('#fileavatar').textContent=sourceName?(sourceName.split('.').pop().slice(0,2).toUpperCase()||'XL'):'–';$('#change').textContent=dirty?'Änderungen nicht gespeichert':fileLoaded?(fileHandle?'Mit Excel-Datei verbunden':'Datei geladen'):'';$('#change').className=dirty?'pending':'';if(typeof zbUpdateDirty==='function')zbUpdateDirty()}
+function zbCount(){return db.e.length+' Ereignisse'}
 
 const EKEYS_SORT=[e=>e.id,e=>e.datum||'',e=>e.art||'',e=>(e.person||'').toLowerCase(),e=>e.objekt||'',e=>e.dienst||'',e=>isOpen(e)?statusRank(e.status):0,e=>e.adatum||'',e=>e.bearbeiter||'']
 function go(k,f=''){
@@ -152,6 +153,7 @@ zone.ondragleave=()=>zone.classList.remove('over')
 zone.ondrop=e=>{e.preventDefault();zone.classList.remove('over');if(e.dataTransfer.files.length===1)loadFile(e.dataTransfer.files[0]);else $('#feedback').textContent='Bitte eine einzelne Arbeitsmappe wählen.'}
 }
 function begin(result={data:{e:[],...DEFAULT_STATE()},warnings:[]},name='Neue Arbeitsmappe'){
+try{if(typeof zbMeta==='function')zbMeta(name,(result&&result.size)||(typeof file!=='undefined'&&file&&file.size)||0)}catch(e){}
 db=result.data;sourceName=name;dirty=false;fileLoaded=true;expVersion=nextBuVersion(name);notes=result.warnings||[];dlg.replaceChildren()
 if(result.parts&&result.paths&&result.parts[result.paths.bu]&&result.parts[result.paths.vl]&&result.parts[result.paths.ob]&&result.parts[result.paths.table]){template=result.parts;BU_PATHS={...BU_ORIG_PATHS,...result.paths};combo=!!result.combo||/Sicherheitssoftware|ASGS_Sicherheitsanliegen/i.test(name)}
 document.body.classList.remove('landing-mode');closeSidebar()
@@ -173,16 +175,19 @@ if(!file||busy||!discard())return
 busy=true;document.body.inert=true
 const feedback=$('#feedback')
 if(feedback)feedback.textContent='Arbeitsmappe wird gelesen …'
-try{const result=await readBook(file);begin(result,file.name);lsSet(FILE_NAME_KEY,file.name);toast(countWord(db.e.length,'Ereignisse','Ereignis')+' und '+countWord(db.v.objekt.length,'Objekte','Objekt')+' aus der Verweisliste eingelesen');shareLoadedFile(await file.arrayBuffer(),file.name)}
+try{const result=await readBook(file);result.size=file.size;begin(result,file.name);lsSet(FILE_NAME_KEY,file.name);toast(countWord(db.e.length,'Ereignisse','Ereignis')+' und '+countWord(db.v.objekt.length,'Objekte','Objekt')+' aus der Verweisliste eingelesen');shareLoadedFile(await file.arrayBuffer(),file.name)}
 catch(e){const message=e.message||'Bitte das Ereignisprotokoll im Format .xlsx wählen.';if(feedback)feedback.textContent=message;else alert(message)}
 finally{busy=false;document.body.inert=false}
 }
-async function onPeerFile(buffer,name){
+async function onPeerFile(buffer,name,h){
+if(!busy&&!dirty&&fileLoaded&&name===sourceName){if(h){try{rememberHandle(h);updateStatus()}catch(_){}}return true}
 if(busy)return false
+if(window.__zooExporting)return true
 if(!dirty&&fileLoaded&&name===sourceName)return true
 if(!document.body.classList.contains('landing-mode')&&!confirm('Die Datei «'+name+'» wurde im anderen Modul eingelesen. Hier ebenfalls laden? Nicht exportierte Änderungen gehen verloren.'))return false
 busy=true;document.body.inert=true
-try{const result=await readBook({name,size:buffer.byteLength,arrayBuffer:async()=>buffer});begin(result,name);toast('Datei aus dem anderen Modul übernommen: '+countWord(db.e.length,'Ereignisse','Ereignis')+' und '+countWord(db.v.objekt.length,'Objekte','Objekt')+' aus der Verweisliste');return true}
+try{const result=await readBook({name,size:buffer.byteLength,arrayBuffer:async()=>buffer});result.size=buffer.byteLength;begin(result,name);try{if(h&&typeof h.getFile==='function'){rememberHandle(h);if(typeof updateStatus==='function')updateStatus()}}catch(_){}
+toast('Datei aus dem anderen Modul übernommen: '+countWord(db.e.length,'Ereignisse','Ereignis')+' und '+countWord(db.v.objekt.length,'Objekte','Objekt')+' aus der Verweisliste');return true}
 catch(e){alert(e.message||'Die Datei konnte nicht geladen werden.');return false}
 finally{busy=false;document.body.inert=false}
 }

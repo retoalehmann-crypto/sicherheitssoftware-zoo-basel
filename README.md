@@ -13,7 +13,13 @@ Die Erlaubnis für die verbundene Datei speichert der Browser je Rechner. Muss m
 
 ## Version und Update-Prüfung
 
-Die laufende Version steht in der Seitenleiste beider Module unten links (z. B. «Version 1.0.8») sowie in der Fusszeile der Startansicht. Ein Klick auf «Version …» sucht sofort bei GitHub nach einer neuen Version und meldet das Ergebnis unten rechts. Ist die Programmdatei auf dem PC älter als die laufende Version (z. B. nach einem Update), zeigt die Anzeige zusätzlich «Programmdatei …»; dann lohnt es sich, die neue Datei aus diesem Repository über die alte zu kopieren.
+Die laufende Version steht in der Seitenleiste beider Module unten links (z. B. «Version 1.0.9») sowie in der Fusszeile der Startansicht. Ein Klick auf «Version …» sucht sofort bei GitHub nach einer neuen Version und meldet das Ergebnis unten rechts. Ist die Programmdatei auf dem PC älter als die laufende Version (z. B. nach einem Update), zeigt die Anzeige zusätzlich «Programmdatei …»; dann lohnt es sich, die neue Datei aus diesem Repository über die alte zu kopieren.
+
+## Einstellungen
+
+Über «Einstellungen» unten in der Seitenleiste (in beiden Modulen gleich) sehen Sie, welche Excel-Datei gerade verbunden ist, wo sie liegt (Ordner des Tools), wie gross sie ist, wann sie zuletzt geladen wurde und wie viele Datensätze sie enthält. Dort wählen Sie auch eine andere Excel-Datei («Andere Excel-Datei wählen …»), laden die verbundene Datei neu oder suchen nach Updates. Die Einstellungen zeigen ausserdem die laufende Version, die Version der Programmdatei auf dem PC und wann zuletzt nach Updates gesucht wurde; die automatische Prüfung lässt sich dort ein- und ausschalten.
+
+Solange Änderungen noch nicht in der Excel-Datei gespeichert sind, erscheint oben ein roter Hinweis mit dem Knopf «Jetzt speichern», der die verbundene Datei ohne Dialog aktualisiert.
 
 ## Archiv
 

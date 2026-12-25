@@ -138,6 +138,7 @@ $('#source').title=sourceName
 $('#fileavatar').textContent=sourceName?(sourceName.split('.').pop().slice(0,2).toUpperCase()||'XL'):'–'
 $('#change').textContent=dirty?'Nicht exportiert':sourceName?'Exportiert':''
 $('#change').className=dirty?'pending':''
+if(typeof zbUpdateDirty==='function')zbUpdateDirty()
 }""")
 
 # ---------- landing ----------
@@ -163,6 +164,7 @@ zone.ondrop=e=>{e.preventDefault();zone.classList.remove('over');if(e.dataTransf
 }""")
 
 replace_func('begin', r"""function begin(result={data:{a:[],m:[]},people:['Andere'],warnings:[],urgent:''},name='Neue Arbeitsmappe'){
+try{if(typeof zbMeta==='function')zbMeta(name,(result&&result.size)||(typeof file!=='undefined'&&file&&file.size)||0)}catch(e){}
 db=result.data;sourceName=name;dirty=false;fileLoaded=true;expVersion=nextVersion(name);notes=result.warnings;urgentText=result.urgent;sharingText=result.sharing||'';dlg.replaceChildren()
 if(result.parts&&result.s1&&result.s2&&result.parts[result.s1]&&result.parts[result.s2]){template=result.parts;ASGS_PATHS=[result.s1,result.s2];sheetBase=[template[result.s1],template[result.s2]];if(template['xl/sharedStrings.xml'])baseline=template['xl/sharedStrings.xml'];combo=/Sicherheitssoftware|Ereignisprotokoll/i.test(name);if(result.hasBU)notes=notes.concat(['Die Datei enthält auch das Ereignisprotokoll (BU) – diese Blätter werden beim Export unverändert mitgeführt.'])}
 names.splice(0,names.length,...result.people)
@@ -208,6 +210,7 @@ rep("window.addEventListener('beforeunload',",
     "function exportName(){return 'Ereignisse+Meldungen_'+todayCompact()+(expVersion?'_'+String(expVersion).padStart(2,'0'):'')+'.xlsx'}\n"
     "function openSidebar(){document.body.classList.add('sidebar-open')}\n"
     "function closeSidebar(){document.body.classList.remove('sidebar-open')}\n"
+    "function zbCount(){return db.a.length+' Anliegen · '+db.m.length+' Massnahmen'}\n"
     "function renderArchiveMassnahmen(q){\n"
     " const tb=document.getElementById('tbody-m');if(!tb)return\n"
     " const open=db.m.filter(r=>r[8]!==done),done2=db.m.filter(r=>r[8]===done&&(!q||r.join(' ').toLowerCase().includes(q))).sort((x,y)=>String(y[12]||y[0]).localeCompare(String(x[12]||x[0])))\n"
@@ -256,17 +259,21 @@ bridge_js = (B / 'bridge.js').read_text(encoding='utf-8')
 rep("""  const result=await readBook(file)
   begin(result,file.name)
 """, """  const result=await readBook(file)
+  try{result.size=file.size}catch(_){}
   begin(result,file.name)
-  shareLoadedFile(await file.arrayBuffer(),file.name)
+  shareLoadedFile(await file.arrayBuffer(),file.name,fileHandle)
 """)
-rep("function prepareExport(){", filedb_js + "\n" + bridge_js + """\nasync function onPeerFile(buffer,name){
+rep("function prepareExport(){", filedb_js + "\n" + bridge_js + """\nasync function onPeerFile(buffer,name,h){
+ if(!busy&&!dirty&&fileLoaded&&name===sourceName){if(h){try{rememberHandle(h);updateStatus()}catch(_){}}return true}
  if(busy)return false
+ if(window.__zooExporting)return true
  if(!dirty&&fileLoaded&&name===sourceName)return true
  if(!document.body.classList.contains('landing-mode')&&!confirm('Die Datei «'+name+'» wurde im anderen Modul eingelesen. Hier ebenfalls laden? Nicht exportierte Änderungen gehen verloren.'))return false
  busy=true;document.body.inert=true
  try{
   const result=await readBook({name,size:buffer.byteLength,arrayBuffer:async()=>buffer})
   begin(result,name)
+ try{if(h&&typeof h.getFile==='function'){rememberHandle(h);if(typeof updateStatus==='function')updateStatus()}}catch(_){}
   toast('Datei aus dem anderen Modul übernommen: '+db.a.length+' Anliegen und '+db.m.length+' Massnahmen')
   return true
  }catch(e){alert(e.message||'Die Datei konnte nicht geladen werden.');return false}
@@ -283,7 +290,8 @@ head = ('<!doctype html><html lang="de-CH"><head><meta charset="utf-8">'
         '<link rel="apple-touch-icon" sizes="180x180" href="'+icg.ICON180+'">'
         '<title>Zoo Basel – Meldungen &amp; Massnahmen</title><style>' + css + '</style></head><body class="landing-mode">')
 
-out = (head + body + '<script>' + js + '</script></body></html>').replace('__APP_VERSION__', APP_VERSION)
+settings_js = (B / 'settings.js').read_text(encoding='utf-8')
+out = (head + body + '<script>' + js + '</script><script>' + settings_js + '</script></body></html>').replace('__APP_VERSION__', APP_VERSION)
 OUT.mkdir(exist_ok=True)
 dst = OUT / 'ASGS_Meldungen_Massnahmen.html'
 dst.write_text(out, encoding='utf-8')

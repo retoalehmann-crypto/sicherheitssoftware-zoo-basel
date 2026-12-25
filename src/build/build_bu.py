@@ -28,6 +28,7 @@ assert 'function hydrate(' in app_js
 excel_js = read('excel.js').replace('prepareExport()', '').replace("const output=workbook(db,today()),name=exportName()", "const output=workbook(db,today()),name=buExportName()").replace("expVersion=nextVersion(sourceName)", "expVersion=nextBuVersion(sourceName)")
 assert 'buExportName()' in excel_js and 'nextBuVersion(sourceName)' in excel_js and 'nextVersion(' not in excel_js
 backup_js = read('bu/backup.js')
+settings_js = read('settings.js')
 bridge_js = read('bridge.js')
 assert 'function onPeerFile(' in app_js and 'shareLoadedFile(' in app_js
 
@@ -43,7 +44,7 @@ head = ('<!doctype html><html lang="de-CH"><head><meta charset="utf-8">'
         '<link rel="apple-touch-icon" sizes="180x180" href="' + icg.ICON180 + '">'
         '<title>Zoo Basel – Ereignisprotokoll Berufsunfälle</title><style>' + css + '</style></head><body class="landing-mode">')
 
-out = head + body + '<script>' + js + '</script></body></html>'
+out = head + body + '<script>' + js + '</script><script>' + settings_js + '</script></body></html>'
 OUT.mkdir(exist_ok=True)
 dst = OUT / 'Ereignisprotokoll_Berufsunfaelle.html'
 dst.write_text(out.replace('__APP_VERSION__', APP_VERSION).replace('v0.1</span>', 'v' + APP_VERSION + '</span>'), encoding='utf-8')

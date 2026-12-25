@@ -93,6 +93,7 @@ function downloadBlob(blob, name) {
 }
 // Datei über den Systemdialog wählen und als «verbundene Datei» merken. Gibt das File oder null zurück.
 async function openExcelFromPicker() {
+  window.__zooUserPicked = true
   const r = await pickExcelFile()
   if (!r.file) return null
   if (r.handle) rememberHandle(r.handle)
@@ -104,6 +105,7 @@ async function autoStartExcel() {
   if (typeof fileLoaded !== 'undefined' && fileLoaded) return
   if (typeof busy !== 'undefined' && busy) return
   if (typeof dirty !== 'undefined' && dirty) return
+  if (window.__zooUserPicked) return
   let r = null
   try { r = await autoOpenExcel() } catch (e) { return }
   if (!r || !r.buffer) return
@@ -111,6 +113,8 @@ async function autoStartExcel() {
   try {
     const result = await readBook({ name: r.name, size: r.buffer.byteLength, arrayBuffer: async () => r.buffer })
     if (typeof dirty !== 'undefined' && dirty) return
+    if (window.__zooUserPicked) return
+    if (typeof fileLoaded !== 'undefined' && fileLoaded && typeof sourceName !== 'undefined' && sourceName !== r.name) return
     begin(result, r.name)
     lsSet(FILE_NAME_KEY, r.name)
     if (typeof shareLoadedFile === 'function') shareLoadedFile(r.buffer, r.name)
