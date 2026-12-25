@@ -15,7 +15,7 @@ archive_js = (B / 'archive.js').read_text(encoding='utf-8')
 excel_js = (B / 'excel.js').read_text(encoding='utf-8')
 backup_js = (B / 'backup.js').read_text(encoding='utf-8')
 filter_js = (B / 'filter.js').read_text(encoding='utf-8')
-filedb_js = (B / 'filedb.js').read_text(encoding='utf-8')
+filedb_js = (B / 'filedb.js').read_text(encoding='utf-8') + '\n' + (B / 'folder.js').read_text(encoding='utf-8')
 import importlib.util as _il
 _spec = _il.spec_from_file_location('version', str(B / 'version.py')); _v = _il.module_from_spec(_spec); _spec.loader.exec_module(_v)
 APP_VERSION = _v.APP_VERSION
@@ -188,7 +188,7 @@ $('#app').innerHTML=`<section class="auth-shell">
 <div class="feature-list"><div>${icon('chk')}Alle Daten bleiben im Browser</div><div>${icon('chk')}Excel einlesen, bearbeiten und wieder exportieren</div><div>${icon('chk')}Keine Anmeldung, keine Serververbindung</div></div>
 <div class="brand-foot">Zoo Basel · Sicherheitsverwaltung<br>Modul Meldungen &amp; Massnahmen · Version __APP_VERSION__</div></div>
 <div class="auth-panel"><div class="auth-head"><div class="kicker">MELDUNGEN &amp; MASSNAHMEN</div><h2>Excel-Datei einlesen</h2><p>Wähle die gemeinsame Excel-Datei «Ereignisse+Meldungen» aus deinem Tool-Ordner. Sie wird danach bei jedem Start automatisch geladen.</p></div>
-<div class="drop" id="zone"><div class="drop-icon">${icon('u')}</div><b>Excel-Datei hier ablegen</b><span>Excel-Datei «Ereignisse+Meldungen» (.xlsx)</span><button class="primary" onclick="pick()">${icon('a')}Excel-Datei auswählen</button><div id="feedback" role="alert"></div></div>
+<div class="drop" id="zone"><div class="drop-icon">${icon('u')}</div><b>Excel-Datei hier ablegen</b><span>Excel-Datei «Ereignisse+Meldungen» (.xlsx)</span><button class="primary" onclick="pick()">${icon('a')}Excel-Datei auswählen</button><div class="zbd-start" id="zbDirStart"></div><div id="feedback" role="alert"></div></div>
 <p class="auth-note" id="autoloadNote">${icon('u')}Beim ersten Start die Excel-Datei «Ereignisse+Meldungen» aus dem Tool-Ordner wählen. Ab dann lädt die App sie automatisch und speichert Exporte im gleichen Ordner.</p>
 <div class="auth-note">${icon('l')}Die Datei wird ausschliesslich lokal in diesem Browser verarbeitet. Es werden keine Daten übertragen. Version __APP_VERSION__</div></div>
 </section>`

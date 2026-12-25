@@ -1,5 +1,14 @@
 Änderungen der Sicherheitssoftware Zoo Basel
 
+## 1.1.2
+- Neu: Beim Öffnen prüft die App automatisch den Tool-Ordner (Ordner, in dem das Tool und die Excel-Datei liegen) – verbunden wird er einmalig über den Hinweis «Tool-Ordner wählen» oder über «Einstellungen».
+- Neu: Liegt genau eine Excel-Datei im Tool-Ordner, wird sie beim Start automatisch geöffnet – ohne Fenster und ohne Dateiauswahl.
+- Neu: Liegen mehrere Excel-Dateien im Tool-Ordner (z. B. zusätzliche Exporte), fragt die App beim Start «Welche Excel-Datei soll geöffnet werden?» – mit Dateiname, Grösse, Änderungsdatum und Kennzeichnung «zuletzt geöffnet»; zusätzlich «Andere Datei wählen …».
+- Neu: Liegt keine Excel-Datei im Tool-Ordner, erscheint wie bisher der Startbildschirm «Excel-Datei auswählen».
+- Neu: Hat der Browser den Zugriff auf den Ordner nicht mehr erlaubt, genügt ein Klick auf «Zugriff erneuern» (im Hinweis des Browsers «Bei jedem Besuch erlauben» wählen – dann ist es danach jedes Mal automatisch).
+- Neu: Einstellungen: Karte «Tool-Ordner» mit Status (Anzahl gefundener Excel-Dateien), «Ordner jetzt durchsuchen» und «Anderen Ordner wählen …» – identisch in beiden Modulen.
+- Hinweis: Automatisches Öffnen aus dem Ordner funktioniert in Chrome und Edge. In anderen Browsern wird die Excel-Datei wie bisher gewählt; die Excel-Datei selbst bleibt unverändert.
+
 ## 1.1.1
 - Neu: Das Archiv zeigt nur noch EINEN Bereich – «abgeschlossene Anliegen» (abgeschlossene Anliegen und Entscheide ohne Massnahme). Der zweite Block «Abgeschlossene Massnahmen» ist entfallen; er war eine eigene Funktion der App und keine zweite Tabelle in der Excel.
 - Neu: Die App liest jetzt das Blatt «Archiv» der Excel-Datei mit. Meldungen, die nur dort stehen (z. B. 2026.010), erscheinen im Archiv mit Status und allen Details (Klick auf die Zeile öffnet eine schreibgeschützte Ansicht). Beim Export bleiben sie im Blatt «Archiv» erhalten.

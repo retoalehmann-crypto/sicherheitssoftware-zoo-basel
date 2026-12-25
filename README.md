@@ -7,13 +7,15 @@ Lokale Anwendung für die Arbeitssicherheit Zoo Basel mit zwei Modulen: **Meldun
 1. `Sicherheitssoftware_Zoo_Basel.html` herunterladen und zusammen mit der Excel-Datei «Ereignisse+Meldungen.xlsx» in einen eigenen Ordner legen (z. B. `Sicherheitssoftware`).
 2. Eine Verknüpfung zur HTML-Datei auf den Desktop legen (Rechtsklick auf die Datei → Senden an → Desktop (Verknüpfung erstellen)).
 3. Mit Google Chrome oder Microsoft Edge öffnen (andere Chromium-Browser funktionieren ebenfalls).
-4. Beim ersten Start einmal **«Excel-Datei auswählen»** und die Excel-Datei aus dem Ordner des Tools wählen. Ab dann lädt die App die Datei bei jedem Start automatisch, in beiden Modulen.
+4. Beim ersten Start den **Tool-Ordner verbinden** (Hinweis oben rechts «Tool-Ordner wählen» oder «Einstellungen» → «Tool-Ordner verbinden …») und dabei den Ordner wählen, in dem das Tool und die Excel-Datei liegen. Im Browser-Hinweis «Bei jedem Besuch erlauben» wählen.
+5. Ab dann prüft die App beim Start den Tool-Ordner selbst: Genau eine Excel-Datei → sie wird automatisch geöffnet. Mehrere → «Welche Excel-Datei soll geöffnet werden?». Keine → Startbildschirm «Excel-Datei auswählen». In beiden Modulen gilt dieselbe Datei.
+6. Ohne Ordnerverbindung funktioniert alles wie bisher: einmal «Excel-Datei auswählen», danach lädt die App diese Datei bei jedem Start automatisch.
 
-Die Erlaubnis für die verbundene Datei speichert der Browser je Rechner. Muss man den Browser-Speicher leeren oder wechselt man das Gerät, genügt es, die Excel-Datei einmal neu auszuwählen; es gehen dabei keine Daten verloren.
+Die Ordner- und Dateiverbindung speichert der Browser je Rechner (Chrome/Edge). Muss man den Browser-Speicher leeren oder wechselt man das Gerät, genügt es, den Tool-Ordner bzw. die Excel-Datei einmal neu auszuwählen; es gehen dabei keine Daten verloren.
 
 ## Version und Update-Prüfung
 
-Die laufende Version steht in der Seitenleiste beider Module unten links (z. B. «Version 1.1.1») sowie in der Fusszeile der Startansicht. Ein Klick auf «Version …» sucht sofort bei GitHub nach einer neuen Version und meldet das Ergebnis unten rechts. Ist die Programmdatei auf dem PC älter als die laufende Version (z. B. nach einem Update), zeigt die Anzeige zusätzlich «Programmdatei …» und das Fenster zum Ersetzen der Programmdatei geht nach dem Start automatisch auf (siehe «Updates»).
+Die laufende Version steht in der Seitenleiste beider Module unten links (z. B. «Version 1.1.2») sowie in der Fusszeile der Startansicht. Ein Klick auf «Version …» sucht sofort bei GitHub nach einer neuen Version und meldet das Ergebnis unten rechts. Ist die Programmdatei auf dem PC älter als die laufende Version (z. B. nach einem Update), zeigt die Anzeige zusätzlich «Programmdatei …» und das Fenster zum Ersetzen der Programmdatei geht nach dem Start automatisch auf (siehe «Updates»).
 
 ## Einstellungen
 
@@ -69,6 +71,6 @@ Benötigt Python 3 für die Build-Skripte.
 | `src/build/build.py`, `asgs_base.js`, `report.js`, `archive.js` | Modul Meldungen & Massnahmen |
 | `src/build/build_bu.py`, `bu/` | Modul Ereignisprotokoll Berufsunfälle |
 | `src/build/people.js` | Gemeinsame Personenliste beider Module |
-| `src/build/filedb.js` | Verbundene Excel-Datei (Auswahl, automatisches Laden, Speichern) |
+| `src/build/filedb.js`, `folder.js` | Verbundene Excel-Datei (Auswahl, automatisches Laden, Speichern); Tool-Ordner (Ordnerprüfung beim Start) |
 | `src/build/excel.js`, `cellpatch.js` | Export, der nur Zellinhalte verändert |
 | `src/build/bridge.js` | Austausch der Datei zwischen den Modulen |

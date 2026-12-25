@@ -106,9 +106,16 @@ async function autoStartExcel() {
   if (typeof busy !== 'undefined' && busy) return
   if (typeof dirty !== 'undefined' && dirty) return
   if (window.__zooUserPicked) return
+  // 1) Tool-Ordner (v1.1.2): verbundenen Ordner prüfen – eine Datei automatisch, mehrere mit Auswahl
+  if (typeof folderAutoStart === 'function') {
+    let taken = false
+    try { taken = await folderAutoStart() } catch (e) { }
+    if (taken) return
+  }
+  // 2) Wie bisher: zuletzt verbundene Datei ohne Dialog
   let r = null
-  try { r = await autoOpenExcel() } catch (e) { return }
-  if (!r || !r.buffer) return
+  try { r = await autoOpenExcel() } catch (e) { r = null }
+  if (!r || !r.buffer) { if (typeof folderAfterStart === 'function') { try { await folderAfterStart(false) } catch (e) { } } return }
   if (r.handle) fileHandle = r.handle
   try {
     const result = await readBook({ name: r.name, size: r.buffer.byteLength, arrayBuffer: async () => r.buffer })
@@ -120,6 +127,7 @@ async function autoStartExcel() {
     if (typeof shareLoadedFile === 'function') shareLoadedFile(r.buffer, r.name)
     const feedback = document.getElementById('feedback'); if (feedback) feedback.textContent = ''
     toast(r.name + ' automatisch geladen')
+    if (typeof folderAfterStart === 'function') { try { await folderAfterStart(true) } catch (err) { } }
   } catch (e) {
     // Passt die Datei nicht zum Modul, bleibt der Startbildschirm mit Hinweis stehen.
     const feedback = document.getElementById('feedback'); if (feedback) feedback.textContent = ''

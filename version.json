@@ -1,15 +1,15 @@
 {
-  "version": "1.1.1",
+  "version": "1.1.2",
   "datum": "2026-12-25",
   "datei": "Sicherheitssoftware_Zoo_Basel.html",
-  "sha256": "c2fbb61d2a8abed4d1c4b7762a369c9082562674a307641d1c4b13172729e6e3",
+  "sha256": "f665e43e622771608c6b91edbf3b3a08910fa12922835b61fc1aa210b2dea2b4",
   "notizen": [
-    "Neu: Das Archiv zeigt nur noch EINEN Bereich – «abgeschlossene Anliegen» (abgeschlossene Anliegen und Entscheide ohne Massnahme). Der zweite Block «Abgeschlossene Massnahmen» ist entfallen; er war eine eigene Funktion der App und keine zweite Tabelle in der Excel.",
-    "Neu: Die App liest jetzt das Blatt «Archiv» der Excel-Datei mit. Meldungen, die nur dort stehen (z. B. 2026.010), erscheinen im Archiv mit Status und allen Details (Klick auf die Zeile öffnet eine schreibgeschützte Ansicht). Beim Export bleiben sie im Blatt «Archiv» erhalten.",
-    "Neu: Abgeschlossene Massnahmen bleiben im Bereich «Massnahmen» über den Statusfilter «Abgeschlossen» erreichbar (auch mit Suche).",
-    "Neu: Einheitliche Namen in beiden Modulen: Reto Lehmann (SiBe), Flurin Bär (SiBe), Pinkas Kopp (SiBe), Emma Vankerkom (SiBe Brandschutz), Michael Joss (SiBe Elektro), Henning Peters – angezeigt als Name mit Rollen-Etikett bzw. «Name – Rolle» in Listen, Filtern, Auswahlfeldern, Massnahmen-Notizen und Berichten.",
-    "Neu: Auswahlliste «Erfasst von» und «Zuweisen an» im Modul Meldungen & Massnahmen mit denselben Personen; in Berufsunfällen erscheinen die Personen in den Auswahlfeldern «Ersteller» und «Bearbeiter» ebenfalls mit vollem Namen und Rolle.",
-    "Hinweis: In der Excel-Datei wird weiterhin wie bisher gespeichert (Vorname im Modul Meldungen & Massnahmen, Kürzel in Berufsunfällen: RLE, FBA, PKO; neu EVK, MJO, HPE für Emma Vankerkom, Michael Joss und Henning Peters). Formatierung, Formeln und Auswahllisten der Excel bleiben unverändert.",
-    "Korrektur: «Flurin Baer» aus der Verweisliste wird als «Flurin Bär» angezeigt."
+    "Neu: Beim Öffnen prüft die App automatisch den Tool-Ordner (Ordner, in dem das Tool und die Excel-Datei liegen) – verbunden wird er einmalig über den Hinweis «Tool-Ordner wählen» oder über «Einstellungen».",
+    "Neu: Liegt genau eine Excel-Datei im Tool-Ordner, wird sie beim Start automatisch geöffnet – ohne Fenster und ohne Dateiauswahl.",
+    "Neu: Liegen mehrere Excel-Dateien im Tool-Ordner (z. B. zusätzliche Exporte), fragt die App beim Start «Welche Excel-Datei soll geöffnet werden?» – mit Dateiname, Grösse, Änderungsdatum und Kennzeichnung «zuletzt geöffnet»; zusätzlich «Andere Datei wählen …».",
+    "Neu: Liegt keine Excel-Datei im Tool-Ordner, erscheint wie bisher der Startbildschirm «Excel-Datei auswählen».",
+    "Neu: Hat der Browser den Zugriff auf den Ordner nicht mehr erlaubt, genügt ein Klick auf «Zugriff erneuern» (im Hinweis des Browsers «Bei jedem Besuch erlauben» wählen – dann ist es danach jedes Mal automatisch).",
+    "Neu: Einstellungen: Karte «Tool-Ordner» mit Status (Anzahl gefundener Excel-Dateien), «Ordner jetzt durchsuchen» und «Anderen Ordner wählen …» – identisch in beiden Modulen.",
+    "Hinweis: Automatisches Öffnen aus dem Ordner funktioniert in Chrome und Edge. In anderen Browsern wird die Excel-Datei wie bisher gewählt; die Excel-Datei selbst bleibt unverändert."
   ]
 }

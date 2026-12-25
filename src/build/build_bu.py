@@ -33,7 +33,7 @@ bridge_js = read('bridge.js')
 assert 'function onPeerFile(' in app_js and 'shareLoadedFile(' in app_js
 
 icon64_js = 'const ICON64=' + json.dumps(icg.ICON64) + '\n'
-js = (icon64_js + today_js + defaults_js + template_js + sort_js + '\n' + xlsx_js + '\n' + read('filedb.js') + '\n' + bridge_js + '\n' + app_js + '\n' + excel_js + '\n' + backup_js)
+js = (icon64_js + today_js + defaults_js + template_js + sort_js + '\n' + xlsx_js + '\n' + read('filedb.js') + '\n' + read('folder.js') + '\n' + bridge_js + '\n' + app_js + '\n' + excel_js + '\n' + backup_js)
 
 head = ('<!doctype html><html lang="de-CH"><head><meta charset="utf-8">'
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'self\' file:; base-uri \'none\'; form-action \'none\'; object-src \'none\'">'

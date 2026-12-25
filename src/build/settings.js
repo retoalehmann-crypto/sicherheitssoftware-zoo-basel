@@ -42,6 +42,7 @@
     '.zb-note{margin:10px 0 12px;padding:10px 12px;border-radius:9px;background:#fff7e8;border:1px solid #f0dfb8;color:#6b5320;font-size:12.5px}' +
     '.zb-note.ok{background:#eef8f2;border-color:#cfe9da;color:#2f5e48}' +
     '.zb-note[hidden]{display:none}' +
+    '.zb-dirfile{margin-top:12px}.zb-dirfile .xl.dir svg{width:20px;height:20px}' +
     '.zb-sw{display:flex;align-items:center;gap:11px;margin:6px 0 12px;cursor:pointer;font-size:13.5px}' +
     '.zb-sw input{width:18px;height:18px;accent-color:#063f3d}' +
     '@media (max-width:560px){.zb-kv{grid-template-columns:1fr}}';
@@ -144,7 +145,11 @@
       '<div class="zb-row"><button type="button" class="zb-btn pri" data-act="save" hidden>Speichern – in Datei aktualisieren</button>' +
       '<button type="button" class="zb-btn" data-act="choose">Andere Excel-Datei wählen …</button>' +
       '<button type="button" class="zb-btn" data-act="reload" hidden>Datei neu laden</button></div>' +
-      '<p class="muted">Die verbundene Datei wird bei jedem Start automatisch geladen – in beiden Modulen. Nicht gespeicherte Änderungen gehen verloren, wenn Sie eine andere Datei laden oder den Browser schliessen.</p>') +
+      '<p class="muted">Die verbundene Datei wird bei jedem Start automatisch geladen – in beiden Modulen. Nicht gespeicherte Änderungen gehen verloren, wenn Sie eine andere Datei laden oder den Browser schliessen.</p>' +
+      '<div class="zb-file zb-dirfile"><span class="xl dir" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div><strong>Tool-Ordner</strong><span class="st" data-k="dirst"><i></i><span></span></span></div></div>' +
+      '<div class="zb-row" data-k="dirrow"><button type="button" class="zb-btn" data-act="dir">Tool-Ordner verbinden …</button>' +
+      '<button type="button" class="zb-btn pri" data-act="scan" hidden>Ordner jetzt durchsuchen</button></div>' +
+      '<p class="muted" data-k="dirhelp">Mit dem Tool-Ordner (Ordner, in dem dieses Tool und die Excel-Datei liegen) sucht die App beim Start selbst nach Excel-Dateien: genau eine wird automatisch geöffnet, bei mehreren fragt die App, welche geöffnet werden soll.</p>') +
     card(ico('M21 12a9 9 0 1 1-9-9M21 3v6h-6') + 'Programm-Update', 'Neue Versionen über GitHub – die Excel-Datei bleibt unverändert', '' +
       '<dl class="zb-kv"><div><dt>Laufende Version</dt><dd data-k="ver">–</dd></div><div><dt>Programmdatei auf dem PC</dt><dd data-k="file">–</dd></div><div><dt>Letzte Prüfung</dt><dd data-k="last">–</dd></div></dl>' +
       '<label class="zb-sw"><input type="checkbox"> Automatisch nach Updates suchen (höchstens einmal pro Tag)</label>' +
@@ -176,6 +181,7 @@
     bSave.hidden = !(dirty && loaded);
     bSave.textContent = hasHandle ? 'Speichern – in Datei aktualisieren' : 'Speichern – als Excel-Datei …';
     bReload.hidden = !(loaded && hasHandle);
+    renderDir(page);
     // Programm-Update
     var u = page.querySelector('.zb-upd');
     var bProg = u.querySelector('[data-act=prog]'), n = u.querySelector('.zb-note');
@@ -198,6 +204,26 @@
       u.querySelector('[data-k=ver]').textContent = '–'; u.querySelector('[data-k=file]').textContent = '–'; u.querySelector('[data-k=last]').textContent = '–';
       bProg.hidden = true;
     }
+  }
+  var dirShown = 0;
+  function renderDir(page) {
+    var id = ++dirShown, box = page.querySelector('.zb-dirfile'); if (!box || typeof zbDirStatus !== 'function') return;
+    zbDirStatus().then(function (s) {
+      if (id !== dirShown || !box.isConnected) return;
+      var st = box.querySelector('[data-k=dirst]'), bConn = page.querySelector('[data-act=dir]'), bScan = page.querySelector('[data-act=scan]'), help = page.querySelector('[data-k=dirhelp]');
+      var label = s.name ? 'Tool-Ordner «' + s.name + '»' : (s.supported ? 'Noch nicht verbunden' : 'In diesem Browser nicht verfügbar');
+      var cls = '', txt = '';
+      if (!s.supported) { cls = 'warn'; txt = 'Die Excel-Datei wird wie bisher gewählt.'; help.textContent = 'Automatisches Öffnen aus dem Tool-Ordner ist nur in Chrome und Edge möglich.' }
+      else if (!s.name) { txt = 'Verbinden – dann sucht die App beim Start selbst nach Excel-Dateien'; }
+      else if (s.perm !== 'granted') { cls = 'warn'; txt = 'Zugriff erneuern: «Ordner jetzt durchsuchen» und im Hinweis «Bei jedem Besuch erlauben» wählen'; }
+      else if (s.count === 0) { cls = 'warn'; txt = 'Keine Excel-Datei im Ordner – beim Start öffnet sich die Dateiauswahl'; }
+      else { cls = 'ok'; txt = (s.count === 1 ? '1 Excel-Datei' : s.count + ' Excel-Dateien') + ' – wird beim Start automatisch geprüft'; }
+      box.querySelector('strong').textContent = label;
+      st.className = 'st ' + cls; st.querySelector('span').textContent = txt;
+      bConn.hidden = !s.supported; bScan.hidden = !s.name;
+      bConn.textContent = s.name ? 'Anderen Ordner wählen …' : 'Tool-Ordner verbinden …';
+      bScan.textContent = s.perm === 'granted' ? 'Ordner jetzt durchsuchen' : 'Zugriff erneuern & durchsuchen';
+    }, function () { });
   }
   window.zbRenderSettings = render;
   function refreshIfShown() { if (settingsShown()) render() }
@@ -229,6 +255,8 @@
     if (act === 'save') { var hasH = false; try { hasH = !!fileHandle } catch (er) { } try { Promise.resolve(excel(a, hasH ? 'inplace' : 'save')).then(render); } catch (er) { } }
     else if (act === 'choose') chooseFile();
     else if (act === 'reload') reloadFile();
+    else if (act === 'dir') { if (typeof zbConnectFolder === 'function') Promise.resolve(zbConnectFolder({ open: false })).then(render, function () { }); }
+    else if (act === 'scan') { if (typeof zbDirScan === 'function') Promise.resolve(zbDirScan()).then(function () { setTimeout(render, 300) }, function () { }); }
     else if (act === 'prog') replaceProgramFile(a);
     else if (act === 'check') {
       a.disabled = true; a.textContent = 'Wird geprüft …';

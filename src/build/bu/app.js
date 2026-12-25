@@ -153,7 +153,7 @@ $('#app').innerHTML=`<section class="auth-shell">
 <div class="feature-list"><div>${icon('chk')}Alle Daten bleiben im Browser</div><div>${icon('chk')}Excel einlesen, bearbeiten und wieder exportieren</div><div>${icon('chk')}Keine Anmeldung, keine Serververbindung</div></div>
 <div class="brand-foot">Zoo Basel · Sicherheitsverwaltung<br>Modul Ereignisprotokoll Berufsunfälle · Version __APP_VERSION__</div></div>
 <div class="auth-panel"><div class="auth-head"><div class="kicker">EREIGNISPROTOKOLL BERUFUNFÄLLE</div><h2>Excel-Datei einlesen</h2><p>Wähle die gemeinsame Excel-Datei «Ereignisse+Meldungen» aus deinem Tool-Ordner. Sie wird danach bei jedem Start automatisch geladen.</p></div>
-<div class="drop" id="zone"><div class="drop-icon">${icon('u')}</div><b>Excel-Datei hier ablegen</b><span>Excel-Datei «Ereignisse+Meldungen» (.xlsx)</span><button class="primary" onclick="pick()">${icon('a')}Excel-Datei auswählen</button><div id="feedback" role="alert"></div></div>
+<div class="drop" id="zone"><div class="drop-icon">${icon('u')}</div><b>Excel-Datei hier ablegen</b><span>Excel-Datei «Ereignisse+Meldungen» (.xlsx)</span><button class="primary" onclick="pick()">${icon('a')}Excel-Datei auswählen</button><div class="zbd-start" id="zbDirStart"></div><div id="feedback" role="alert"></div></div>
 <p class="auth-note" id="autoloadNote">${icon('u')}Beim ersten Start die Excel-Datei aus dem Tool-Ordner wählen. Ab dann lädt die App sie automatisch und speichert Exporte im gleichen Ordner.</p>
 <div class="auth-note">${icon('l')}Die Datei wird ausschliesslich lokal in diesem Browser verarbeitet. Es werden keine Daten übertragen. Version __APP_VERSION__</div></div>
 </section>`
