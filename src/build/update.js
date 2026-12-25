@@ -58,10 +58,18 @@
   }
   function splitInst(s) { const i = String(s || '').indexOf('|'); return i < 0 ? ['', ''] : [String(s).slice(0, i), String(s).slice(i + 1)]; }
   let booted = false;        // pro Laden höchstens einmal neu schreiben (keine Endlosschleife)
+  /* Original-HTML der Version, die gerade läuft (wenn sie aus dem Browser-Speicher gestartet wurde).
+     Wird für «Programmdatei auf dem PC ersetzen» und die installierte Kopie verwendet – so wird exakt
+     die veröffentlichte Datei gespeichert (das Live-Dokument kann nach document.write Reste der
+     vorherigen Programmdatei enthalten). */
+  let SRC_HTML = '';
+  try { if (window.__ZB_SRC) { SRC_HTML = String(window.__ZB_SRC); window.__ZB_SRC = null; } } catch (e) { }
+  function srcHtml() { return SRC_HTML && /^<!doctype html/i.test(SRC_HTML.trim()) ? SRC_HTML : cleanHtml(); }
   function writeDoc(html, ver) {
     if (booted) return; booted = true;
+    SRC_HTML = html; window.__ZB_SRC = html;
     purge();                 // alte App: Handler und Timer entfernen
-    window.__UPDATING = ver; window.__ZB_STARTED = 0; // nur die Instanz mit dieser Version startet (siehe Template-Guard)
+    window.__UPDATING = ver; window.__ZB_STARTED = 0; window.__ZB_UI = 0; // nur die Instanz mit dieser Version startet (siehe Template-Guard)
     document.open(); document.write(html); document.close();
   }
 
@@ -70,10 +78,19 @@
     if (!LZ) return;
     const s = ls.get(K_NEXT);
     if (s) {                                   // 1) frisch heruntergeladene Version (Update oder Wiederherstellung)
+      const [nver] = splitInst(s);
+      /* Programmdatei ist inzwischen gleich neu (z. B. gerade ersetzt) -> direkt aus der Datei starten,
+         gespeicherte Kopien aufräumen (kein erneutes Laden der App über document.write) */
+      if (nver && FILE_VER && cmp(nver, FILE_VER) <= 0) {
+        ls.del(K_NEXT);
+        const [iv0] = splitInst(ls.get(K_INST)); if (!iv0 || cmp(iv0, FILE_VER) <= 0) ls.del(K_INST);
+        return;
+      }
       ls.del(K_NEXT);
       const [ver, z] = splitInst(s);
       let html = ''; try { html = LZ.decompressFromUTF16(z) || ''; } catch (e) { }
       if (ver && /^<!doctype html/i.test(html.trim())) {
+        SRC_HTML = html;
         window.__zbNextFrom = FILE_VER || '0.0.0'; // neue Instanz weiss so, dass sie neuer ist als die Datei
         writeDoc(html, ver);
       }
@@ -88,6 +105,7 @@
     if (!iver || !FILE_VER || cmp(iver, FILE_VER) <= 0) { ls.del(K_INST); return; }
     let ihtml = ''; try { ihtml = LZ.decompressFromUTF16(iz) || ''; } catch (e) { }
     if (!/^<!doctype html/i.test(ihtml.trim())) { ls.del(K_INST); return; }
+    SRC_HTML = ihtml;
     writeDoc(ihtml, iver);                     // 2) zuletzt erfolgreich installierte Version starten
   })();
 
@@ -113,7 +131,7 @@
       return false;
     }
     ls.del(K_PREV);                       // Sicherungskopie der Vorgängerversion nicht mehr nötig -> Platz freigeben
-    const z = LZ.compressToUTF16(cleanHtml());
+    const z = LZ.compressToUTF16(srcHtml());
     const ok = ls.set(K_INST, ver + '|' + z);
     /* Zusätzlich als "nächste Version" ablegen: Programmdateien vor Version 1.0.10 kennen die installierte
        Version nicht, werten aber diesen Schlüssel beim Start aus. So bleibt das Update auch dann erhalten,
@@ -170,7 +188,7 @@
     const se = syntaxOk(html); if (se) throw se;
     if (!LZ) throw new Error('Update-Komponente fehlt. Update abgebrochen.');
     ls.del(K_PREV);
-    if (!ls.set(K_PREV, cur() + '|' + LZ.compressToUTF16(cleanHtml()))) { ls.del(K_PREV); throw new Error('Zu wenig Speicher im Browser, um das Update vorzubereiten.'); }
+    if (!ls.set(K_PREV, cur() + '|' + LZ.compressToUTF16(srcHtml()))) { ls.del(K_PREV); throw new Error('Zu wenig Speicher im Browser, um das Update vorzubereiten.'); }
     if (!ls.set(K_NEXT, String(j.version) + '|' + LZ.compressToUTF16(html))) { ls.del(K_NEXT); throw new Error('Zu wenig Speicher im Browser, um das Update vorzubereiten.'); }
     ls.set(K_TRY, String(j.version));
     setTimeout(() => location.reload(), 60);
@@ -198,16 +216,24 @@
   function updTrying() { try { return localStorage.getItem(K_TRY); } catch (e) { return null; } }
   /* Version der Programmdatei, die gerade geladen wurde (nach document.write = laufende Version) */
   function bootFileVer() { return BOOT_FROM || FILE_VER || cur(); }
+  /* Wurde die Programmdatei auf dem PC in dieser Sitzung ersetzt (showSaveFilePicker, Ablauf wie «Arbeitskleider»)? */
+  let fileDone = '';
 
   window.UPDATER = {
     check, install, restorePrev, cmp, ver: cur, repo: REPO,
     autoEnabled() { try { return localStorage.getItem(K_AUTO) !== '0'; } catch (e) { return true; } },
     setAuto(on) { try { localStorage.setItem(K_AUTO, on ? '1' : '0'); } catch (e) { } },
     lastCheck() { try { return Number(localStorage.getItem(K_LAST) || 0); } catch (e) { return 0; } },
-    fileVer: bootFileVer,
+    /* Version der Programmdatei auf dem PC (nach dem Ersetzen = laufende Version) */
+    fileVer() { return fileDone || bootFileVer(); },
     /* laufende Version ist neuer als die Programmdatei -> die Datei auf dem PC lohnt sich zu aktualisieren */
-    fileOutdated() { const f = bootFileVer(); return !!f && cmp(cur(), f) > 0; },
-    currentHtml: cleanHtml,
+    fileOutdated() { if (fileDone) return false; const f = bootFileVer(); return !!f && cmp(cur(), f) > 0; },
+    /* nach «Programmdatei auf dem PC ersetzen»: Datei ist jetzt auf dem Stand der laufenden Version */
+    markFile(v) { fileDone = String(v || cur() || '1'); window.__zbFileReplaced = fileDone; },
+    fileReplaced() { return fileDone; },
+    /* Programmdatei der laufenden Version (für «Programmdatei auf dem PC ersetzen») */
+    currentHtml: srcHtml,
+    srcVer() { return SRC_HTML ? 'src' : 'dom'; },
     installedVer() { try { const a = splitInst(ls.get(K_INST))[0], b = splitInst(ls.get(K_NEXT))[0]; return cmp(b, a) > 0 ? b : a; } catch (e) { return ''; } },
     /* von der App nach erfolgreichem Start aufgerufen */
     /* verzögert ausführen: init() läuft noch innerhalb der IIFE, in der APP_VERSION nur lokal bekannt ist;

@@ -79,6 +79,8 @@ rep("function risk(v){let n=v==='Sofort'?4:risks.indexOf(v);return '<span class=
 # ---------- navigation / list ----------
 replace_func('go', r"""function go(k,f=''){
 closeSidebar()
+if(typeof zbSetNav==='function')zbSetNav(k)
+if(k==='s'){tab=k;filter='';renderNav();$('#crumb').textContent='Einstellungen';$('.export').innerHTML=icon('d')+'Export';$('#app').innerHTML='<div class="section-title"><div><div class="eyebrow">System</div><h1>Einstellungen</h1><p>Excel-Datei, Programm-Update und Hinweise – für beide Module gleich.</p></div></div><div id="zbSetPage"></div>';if(typeof zbRenderSettings==='function')zbRenderSettings();return}
 tab=k;filter=f
 const a=k!=='m',g=k==='g',archive=k==='h',rep=k==='r'
 const meta={a:['Meldungen & Massnahmen','Eingang der Sicherheitsanliegen','Anliegen besprechen und direkt einer zuständigen Person zuweisen.'],m:['Meldungen & Massnahmen','Massnahmen','Aufgaben zuweisen, Termine verfolgen und Wirksamkeit prüfen.'],h:['Archiv','Archiv','Abgeschlossene Anliegen, Entscheide ohne Massnahme und abgeschlossene Massnahmen.'],g:['Risikobeurteilung','Gefährdungsmatrix','Risiko = Eintrittswahrscheinlichkeit (W) × Schadensausmass (S)'],r:['Berichte & Statistik','Berichte & Statistik','Überblick über offene Sicherheitsanliegen und Massnahmen – zum Besprechen, Drucken oder Ablegen.']}[k]

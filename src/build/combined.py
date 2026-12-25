@@ -111,34 +111,85 @@ def js_str(s):
     return json.dumps(s, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
 
 
-UPDATE_UI = ('<script>(function(){if(window.__UPDATING&&(window.__UPDATING!==APP_VERSION||window.__ZB_UI))return;window.__ZB_UI=1;window.addEventListener("load",function(){setTimeout(function(){try{UPDATER.ok()}catch(e){}},2500)});'
-             'function zbEl(){return document.getElementById("zbUpd")}function zbMsg(t){var U=zbEl(),s=U&&U.querySelector("small");if(s)s.textContent=t}'
-             
-             'function showUpd(j){var U=zbEl();if(!U)return;U.innerHTML="";var d=document.createElement("div"),b=document.createElement("button"),x=document.createElement("button");'
-             'd.innerHTML="<b></b><small></small><em></em>";d.querySelector("b").textContent="Version "+j.version+" verfügbar";var em=d.querySelector("em");em.style.cssText="display:block;margin:6px 0 2px;color:#b3261e;font-style:normal;font-weight:600";em.textContent="Die neue Version ersetzt die bestehende App im Browser. Ihre Excel-Datei bleibt unverändert.";'
-             'd.querySelector("small").textContent="Installiert: "+UPDATER.ver()+" · neu vom "+j.datum;'
-             'b.textContent="Jetzt installieren";'
-             'b.onclick=function(){if(!confirm("Update auf Version "+j.version+" installieren?\\n\\nDie neue Version ersetzt die bestehende App im Browser. Die Excel-Datei bleibt unverändert."))return;b.disabled=true;b.textContent="Wird geladen …";'
-             'UPDATER.check().then(function(nj){return UPDATER.install(nj)}).catch(function(e){b.disabled=false;b.textContent="Jetzt installieren";zbMsg("Update fehlgeschlagen: "+(e&&e.message||e))})};'
-             'x.className="x";x.textContent="\u00d7";x.title="Schliessen";x.onclick=function(){U.classList.remove("show");try{localStorage.setItem("zb_sw_updshown",j.version)}catch(e){}};'
-             'U.append(d,b,x);U.classList.add("show")}'
-             'window.__zbShowUpd=showUpd;'+'function autoUpd(){try{if(!UPDATER.autoEnabled())return;if(Date.now()-UPDATER.lastCheck()<20*3600e3)return;'
-             'UPDATER.check().then(function(j){if(j.neu&&j.version!==(()=>{try{return localStorage.getItem("zb_sw_updshown")}catch(e){return null}})())showUpd(j)}).catch(function(){})}catch(e){}}'
-             'function zbNote(t){var U=zbEl();if(!U)return;U.innerHTML="";var d=document.createElement("div"),x=document.createElement("button");'
-             'd.innerHTML="<b></b><small></small>";d.querySelector("b").textContent=t;d.querySelector("small").textContent="Aktuelle Version: "+UPDATER.ver();'
-             'x.className="x";x.textContent="\u00d7";x.title="Schliessen";x.onclick=function(){U.classList.remove("show")};'
-             'U.append(d,x);U.classList.add("show");clearTimeout(window.__ZB_NT);window.__ZB_NT=setTimeout(function(){var s2=zbEl();if(s2&&!s2.querySelector("button:not(.x)"))s2.classList.remove("show")},6000)}'
-             'window.__zbNote=zbNote;window.__zbSendVer=function(){try{sendVerAll()}catch(e){}};'
-             'function sendInfo(){var m={type:"zoo-update-info",version:UPDATER.ver(),fileVer:UPDATER.fileVer()||"",fileOutdated:!!UPDATER.fileOutdated(),auto:UPDATER.autoEnabled(),lastCheck:UPDATER.lastCheck()};for(var k in window.ZB_MODS){try{window.ZB_MODS[k].contentWindow.postMessage(m,"*")}catch(e){}}}'
-             'window.__zbSendInfo=sendInfo;'
-'setTimeout(autoUpd,1500);'
-             'window.addEventListener("message",function(e){var d=e.data;if(!d||typeof d!=="object")return;'
-             'if(d.type==="zoo-get-update"){sendInfo();return}'
-             'if(d.type==="zoo-set-auto"){UPDATER.setAuto(!!d.auto);sendInfo();return}'
-             'if(d.type!=="zoo-check-update")return;'
-             'if(window.__ZB_CHECKING)return;window.__ZB_CHECKING=1;zbNote("Update-Prüfung läuft …");'
-             'UPDATER.check().then(function(j){window.__ZB_CHECKING=0;sendVerAll();sendInfo();if(j.neu)showUpd(j);else zbNote("Sie verwenden bereits die neueste Version "+UPDATER.ver()+".")}).catch(function(err){window.__ZB_CHECKING=0;sendInfo();zbNote("Update-Prüfung nicht möglich: "+(err&&err.message||err))})});'
-             '})();</script>')
+PROG_NAME = 'Sicherheitssoftware_Zoo_Basel.html'
+
+
+def _upd_ui():
+    """Update-Oberfläche der Hülle. Update-Ablauf wie im Projekt «Arbeitskleider»:
+    1) Neue Version verfügbar -> Hinweis -> Installation (ersetzt die App im Browser).
+    2) Ist die laufende Version neuer als die Programmdatei auf dem PC, geht nach dem
+       Start automatisch ein Fenster auf: «Speicherort wählen & Datei ersetzen» öffnet
+       den Speicherdialog (showSaveFilePicker) – die bisherige HTML-Datei wird
+       überschrieben, die Excel-Datei bleibt unverändert. Ohne File System Access
+       API (Firefox) wird die neue Programmdatei heruntergeladen."""
+    js = r'''<script>(function(){if(window.__UPDATING&&(window.__UPDATING!==APP_VERSION||window.__ZB_UI))return;window.__ZB_UI=1;
+var PN=__PN__;
+function zbDatum(){var m=document.querySelector('meta[name="zb-datum"]');return m?String(m.content||""):""}
+function zbEl(){return document.getElementById("zbUpd")}function zbMsg(t){var U=zbEl(),s=U&&U.querySelector("small");if(s)s.textContent=t}
+function zbNote(t){var U=zbEl();if(!U)return;U.innerHTML="";var d=document.createElement("div"),x=document.createElement("button");
+d.innerHTML="<b></b><small></small>";d.querySelector("b").textContent=t;d.querySelector("small").textContent="Aktuelle Version: "+UPDATER.ver();
+x.className="x";x.textContent="\u00d7";x.title="Schliessen";x.onclick=function(){U.classList.remove("show")};
+U.append(d,x);U.classList.add("show");clearTimeout(window.__ZB_NT);window.__ZB_NT=setTimeout(function(){var s2=zbEl();if(s2&&!s2.querySelector("button:not(.x)"))s2.classList.remove("show")},6000)}
+window.__zbNote=zbNote;window.__zbSendVer=function(){try{sendVerAll()}catch(e){}};
+function zbRed(o,t){var em=o.querySelector("em");em.style.cssText="display:block;margin:6px 0 2px;color:#b3261e;font-style:normal;font-weight:600";em.textContent=t}
+function showUpd(j){var U=zbEl();if(!U)return;U.innerHTML="";var d=document.createElement("div"),b=document.createElement("button"),x=document.createElement("button");
+d.innerHTML="<b></b><small></small><em></em>";d.querySelector("b").textContent="Version "+j.version+" verfügbar";
+zbRed(d,"Die neue Version ersetzt die bestehende App im Browser. Ihre Excel-Datei bleibt unverändert.");
+d.querySelector("small").textContent="Installiert: "+UPDATER.ver()+" · neu vom "+j.datum;
+b.textContent="Jetzt installieren";
+b.onclick=function(){if(!confirm("Update auf Version "+j.version+" installieren?\n\nDie neue Version ersetzt die bestehende App im Browser. Die Excel-Datei bleibt unverändert."))return;b.disabled=true;b.textContent="Wird geladen …";
+UPDATER.check().then(function(nj){return UPDATER.install(nj)}).catch(function(e){b.disabled=false;b.textContent="Jetzt installieren";zbMsg("Update fehlgeschlagen: "+(e&&e.message||e))})};
+x.className="x";x.textContent="\u00d7";x.title="Schliessen";x.onclick=function(){U.classList.remove("show");try{localStorage.setItem("zb_sw_updshown",j.version)}catch(e){}};
+U.append(d,b,x);U.classList.add("show")}
+window.__zbShowUpd=showUpd;
+function autoUpd(){try{if(!UPDATER.autoEnabled())return;if(Date.now()-UPDATER.lastCheck()<20*3600e3)return;
+UPDATER.check().then(function(j){if(j.neu&&j.version!==(()=>{try{return localStorage.getItem("zb_sw_updshown")}catch(e){return null}})())showUpd(j)}).catch(function(){})}catch(e){}}
+function sendInfo(){var m={type:"zoo-update-info",version:UPDATER.ver(),datum:zbDatum(),datei:PN,fileVer:UPDATER.fileVer()||"",fileOutdated:!!UPDATER.fileOutdated(),auto:UPDATER.autoEnabled(),lastCheck:UPDATER.lastCheck()};for(var k in window.ZB_MODS){try{window.ZB_MODS[k].contentWindow.postMessage(m,"*")}catch(e){}}}
+window.__zbSendInfo=sendInfo;
+/* ---------- Programmdatei auf dem PC ersetzen (Ablauf wie «Arbeitskleider») ---------- */
+function zbDl(){var a=document.createElement("a"),u=URL.createObjectURL(new Blob([UPDATER.currentHtml()],{type:"text/html"}));
+a.href=u;a.download=PN;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},30000);
+zbNote("Neue Programmdatei heruntergeladen – ersetzen Sie damit die bisherige "+PN+" im Tool-Ordner. Die Excel-Datei bleibt unverändert.")}
+function zbOpts(){return {suggestedName:PN,types:[{description:"HTML-Programmdatei",accept:{"text/html":[".html"]}}]}}
+function zbPick(startIn){var o=zbOpts();if(startIn)o.startIn=startIn;var p;try{p=window.showSaveFilePicker(o)}catch(e){p=window.showSaveFilePicker(zbOpts())}p.catch(function(){});return p}
+function zbReplaced(h){try{UPDATER.markFile(UPDATER.ver())}catch(e){}
+try{sendVerAll()}catch(e){}sendInfo();
+zbNote("Programmdatei «"+h.name+"» ersetzt (Version "+UPDATER.ver()+"). Die Excel-Datei bleibt unverändert.")}
+async function zbWrite(h,html){var w=await h.createWritable();await w.write(html);await w.close()}
+async function saveProgram(b){if(!window.showSaveFilePicker){zbDl();return}var old=b?b.textContent:"";var p=zbPick("desktop");
+if(b){b.disabled=true;b.textContent="Speicherort wird gewählt …"}
+try{var h;try{h=await p}catch(e){if(e&&e.name==="AbortError")return;throw e}if(b)b.textContent="Datei wird geschrieben …";
+await zbWrite(h,UPDATER.currentHtml());zbReplaced(h)}catch(e){if(b){b.disabled=false;b.textContent=old}zbNote("Programmdatei nicht ersetzt: "+(e&&e.message||e))}}
+function showFileUpd(){var U=zbEl();if(!U||U.classList.contains("show"))return;U.innerHTML="";
+var d=document.createElement("div"),b=document.createElement("button"),s=document.createElement("button"),x=document.createElement("button");
+d.innerHTML="<b></b><small></small><em></em>";d.querySelector("b").textContent="Neue Version "+UPDATER.ver()+" ist aktiv";
+zbRed(d,"Bitte den Speicherort des Tools wählen: Die bisherige Programmdatei auf dem PC ("+(UPDATER.fileVer()||"älter")+") wird durch die neue Version "+UPDATER.ver()+" ersetzt. Die Excel-Datei bleibt unverändert.");
+d.querySelector("small").textContent="Dafür öffnet sich der Speicherdialog – die bisherige "+PN+" im Tool-Ordner wählen und «Ersetzen» bestätigen.";
+b.textContent=window.showSaveFilePicker?"Speicherort wählen & Datei ersetzen":"Programmdatei herunterladen";
+b.onclick=function(){saveProgram(b)};
+s.className="x";s.type="button";s.textContent="Später";s.onclick=function(){U.classList.remove("show")};
+x.className="x";x.textContent="\u00d7";x.title="Schliessen";x.onclick=function(){U.classList.remove("show")};
+U.append(d,b,s,x);U.classList.add("show")}
+window.__zbFileUpd=showFileUpd;
+function fileUpd(){try{if(!UPDATER.fileOutdated())return;if(localStorage.getItem("zb_sw_fileshown")===UPDATER.ver())return;localStorage.setItem("zb_sw_fileshown",UPDATER.ver())}catch(e){}setTimeout(showFileUpd,1400)}
+window.addEventListener("load",function(){setTimeout(function(){try{UPDATER.ok()}catch(e){}},2500);setTimeout(fileUpd,3200)});
+setTimeout(autoUpd,1500);
+window.addEventListener("message",function(e){var d=e.data;if(!d||typeof d!=="object")return;
+if(d.type==="zoo-get-update"){sendInfo();return}
+if(d.type==="zoo-set-auto"){UPDATER.setAuto(!!d.auto);sendInfo();return}
+if(d.type==="zoo-get-program-html"){for(var k in window.ZB_MODS){if(window.ZB_MODS[k].contentWindow===e.source){try{window.ZB_MODS[k].contentWindow.postMessage({type:"zoo-program-html",html:UPDATER.currentHtml()},"*")}catch(err){}}}return}
+if(d.type==="zoo-program-download"){zbDl();return}
+if(d.type==="zoo-program-done"){try{UPDATER.markFile(UPDATER.ver())}catch(err){}try{sendVerAll()}catch(err){}sendInfo();return}
+if(d.type!=="zoo-check-update")return;
+if(window.__ZB_CHECKING)return;window.__ZB_CHECKING=1;zbNote("Update-Prüfung läuft …");
+UPDATER.check().then(function(j){window.__ZB_CHECKING=0;sendVerAll();sendInfo();if(j.neu)showUpd(j);else zbNote("Sie verwenden bereits die neueste Version "+UPDATER.ver()+".")}).catch(function(err){window.__ZB_CHECKING=0;sendInfo();zbNote("Update-Prüfung nicht möglich: "+(err&&err.message||err))})});
+})();</script>'''
+    js = js.replace('__PN__', js_str(PROG_NAME))
+    assert js.count('</script') == 1 and js.endswith('</script>') and '<!--' not in js, 'UPDATE_UI enthält ein abschliessendes Skript-Tag'
+    return js
+
+
+UPDATE_UI = _upd_ui()
 
 shell_css = ('html,body{margin:0;height:100%;background:#063f3d;overflow:hidden}'
              'iframe.mod{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f2f6f3;visibility:hidden}'
@@ -152,11 +203,13 @@ shell_css = ('html,body{margin:0;height:100%;background:#063f3d;overflow:hidden}
              '#splash .bar{width:160px;height:3px;border-radius:3px;background:rgba(188,234,211,.18);overflow:hidden;margin-top:22px}'
              '#splash .bar i{display:block;height:100%;width:40%;background:#bcead3;border-radius:3px;animation:ld 1s ease-in-out infinite}'
              '@keyframes ld{0%{transform:translateX(-110%)}100%{transform:translateX(410%)}}'
-             '#zbUpd{position:fixed;right:14px;bottom:14px;z-index:99998;display:none;align-items:center;gap:10px;background:#fff;color:#063f3d;'
+             '#zbUpd{position:fixed;right:14px;bottom:14px;z-index:99998;display:none;align-items:center;gap:12px;max-width:min(760px,calc(100vw - 28px));box-sizing:border-box;background:#fff;color:#063f3d;'
              'border:1px solid #bfe0d3;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:10px 12px;font:13px/1.35 Inter,system-ui,Segoe UI,Roboto,sans-serif}'
              '#zbUpd.show{display:flex}'
              '#zbUpd button{background:#063f3d;color:#fff;border:0;border-radius:7px;padding:7px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}'
-             '#zbUpd button.x{background:none;color:#7a8f8a;padding:2px 6px;font-size:17px}'
+             '#zbUpd button.x{background:none;color:#7a8f8a;padding:2px 6px;font-size:13px;font-weight:500}'
+             '#zbUpd button.x[title=Schliessen]{font-size:17px;padding:2px 6px}'
+             '#zbUpd button:disabled{opacity:.7;cursor:default}'
              '#zbUpd small{display:block;color:#5d726d;font-size:12px}')
 
 shell_js = (

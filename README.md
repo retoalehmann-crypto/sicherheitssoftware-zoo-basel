@@ -13,11 +13,11 @@ Die Erlaubnis für die verbundene Datei speichert der Browser je Rechner. Muss m
 
 ## Version und Update-Prüfung
 
-Die laufende Version steht in der Seitenleiste beider Module unten links (z. B. «Version 1.0.9») sowie in der Fusszeile der Startansicht. Ein Klick auf «Version …» sucht sofort bei GitHub nach einer neuen Version und meldet das Ergebnis unten rechts. Ist die Programmdatei auf dem PC älter als die laufende Version (z. B. nach einem Update), zeigt die Anzeige zusätzlich «Programmdatei …»; dann lohnt es sich, die neue Datei aus diesem Repository über die alte zu kopieren.
+Die laufende Version steht in der Seitenleiste beider Module unten links (z. B. «Version 1.1.0») sowie in der Fusszeile der Startansicht. Ein Klick auf «Version …» sucht sofort bei GitHub nach einer neuen Version und meldet das Ergebnis unten rechts. Ist die Programmdatei auf dem PC älter als die laufende Version (z. B. nach einem Update), zeigt die Anzeige zusätzlich «Programmdatei …» und das Fenster zum Ersetzen der Programmdatei geht nach dem Start automatisch auf (siehe «Updates»).
 
 ## Einstellungen
 
-Über «Einstellungen» unten in der Seitenleiste (in beiden Modulen gleich) sehen Sie, welche Excel-Datei gerade verbunden ist, wo sie liegt (Ordner des Tools), wie gross sie ist, wann sie zuletzt geladen wurde und wie viele Datensätze sie enthält. Dort wählen Sie auch eine andere Excel-Datei («Andere Excel-Datei wählen …»), laden die verbundene Datei neu oder suchen nach Updates. Die Einstellungen zeigen ausserdem die laufende Version, die Version der Programmdatei auf dem PC und wann zuletzt nach Updates gesucht wurde; die automatische Prüfung lässt sich dort ein- und ausschalten.
+«Einstellungen» ist eine eigene Seite (kein Pop-up): Über den Knopf «Einstellungen» unten in der Seitenleiste – in beiden Modulen identisch – öffnet sich die Seite mit vier Karten. Sie sehen dort, welche Excel-Datei gerade verbunden ist, wo sie liegt (Ordner des Tools), wie gross sie ist, wann sie zuletzt geladen wurde und wie viele Datensätze sie enthält. Dort wählen Sie auch eine andere Excel-Datei («Andere Excel-Datei wählen …»), laden die verbundene Datei neu oder suchen nach Updates. Die Einstellungen zeigen ausserdem die laufende Version, die Version der Programmdatei auf dem PC und wann zuletzt nach Updates gesucht wurde; die automatische Prüfung lässt sich dort ein- und ausschalten.
 
 Solange Änderungen noch nicht in der Excel-Datei gespeichert sind, erscheint oben ein roter Hinweis mit dem Knopf «Jetzt speichern», der die verbundene Datei ohne Dialog aktualisiert.
 
@@ -33,7 +33,9 @@ Der Export legt im Ordner der Excel-Datei – also dort, wo das Tool liegt – e
 
 Die jeweils aktuelle Version liegt in diesem Repository. Beim Start prüft das Tool höchstens einmal pro Tag, ob auf GitHub eine neuere Version vorliegt (Internet erforderlich). Ist das der Fall, erscheint unten rechts «Version x.y.z verfügbar» mit dem Knopf «Jetzt installieren». Die neue Version wird geladen, ihre Prüfsumme und Skripte werden kontrolliert, und sie ersetzt nach einem Neustart die bisherige. Schlägt der Start der neuen Version fehl, kann die vorherige Version wiederhergestellt werden. Excel-Datei und die verbundene Datei bleiben dabei unberührt.
 
-Wer die HTML-Datei selbst aktualisieren möchte, kann stattdessen einfach die neue `Sicherheitssoftware_Zoo_Basel.html` aus diesem Repository über die alte Datei kopieren; die Excel-Datei bleibt im gleichen Ordner.
+Nachdem die neue Version läuft, ist die Programmdatei auf dem PC (z. B. im Tool-Ordner oder hinter der Desktop-Verknüpfung) noch die alte. Dafür geht nach dem Start automatisch ein Fenster auf: «Speicherort wählen & Datei ersetzen». Dabei öffnet sich der Speicherdialog des Browsers – die bisherige `Sicherheitssoftware_Zoo_Basel.html` im Tool-Ordner wählen und «Ersetzen» bestätigen. Die Datei wird direkt überschrieben; die Excel-Datei im gleichen Ordner bleibt unverändert. Derselbe Knopf steht auf der Seite «Einstellungen» unter «Programm-Update».
+
+Bis die Datei ersetzt ist, bleibt die neue Version trotzdem erhalten: Sie wird im Browser gesichert und beim nächsten Start automatisch gestartet. In Browsern ohne Speicherdialog (z. B. Firefox) wird die neue Programmdatei heruntergeladen; sie muss dann von Hand über die alte kopiert werden. Wer möchte, kann auch direkt die neue `Sicherheitssoftware_Zoo_Basel.html` aus diesem Repository über die alte Datei kopieren.
 
 ## Datenschutz
 

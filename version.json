@@ -1,12 +1,15 @@
 {
-  "version": "1.0.9",
+  "version": "1.1.0",
   "datum": "2026-12-25",
   "datei": "Sicherheitssoftware_Zoo_Basel.html",
-  "sha256": "f1c05a204bf563b5cd21ccb1886cb948a847b439a898efaafb63a2a62340da0b",
+  "sha256": "37c12cd78ed71240c6cf9d0f6c0360876b8e7d0e7c0dd053da7825f89d33bbe3",
   "notizen": [
-    "Neu: Oben erscheint ein roter Hinweis, solange Änderungen noch nicht in die Excel-Datei gespeichert sind – mit Knopf «Jetzt speichern».",
-    "Neu: Menü «Einstellungen» in beiden Modulen (identisch): zeigt die verbundene Excel-Datei, Ablageort, Grösse und zuletzt geladen; dort lässt sich eine andere Datei wählen, die verbundene Datei neu laden und nach Updates suchen.",
-    "Neu: Der Update-Hinweis sagt deutlich, dass die neue Version die bestehende App ersetzt (mit Nachfrage vor der Installation); die Excel-Datei bleibt unverändert.",
-    "Korrektur: Die Versionsanzeige wird nach einer manuellen Update-Prüfung jetzt wirklich aktualisiert."
+    "Neu: Das Menü «Einstellungen» ist jetzt eine eigene Seite statt eines Pop-up-Fensters – in beiden Modulen identisch (Knopf unten in der Seitenleiste, gleiche Karten und Infos).",
+    "Neu: Update-Ablauf wie beim Arbeitskleider-Tool: Läuft bereits eine neuere Version als die Programmdatei auf dem PC (z. B. nach einem Update), geht nach dem Start automatisch ein Fenster auf. Mit «Speicherort wählen & Datei ersetzen» wählen Sie die bisherige Sicherheitssoftware_Zoo_Basel.html im Tool-Ordner und bestätigen «Ersetzen» – die Datei wird direkt überschrieben, die Excel-Datei bleibt unverändert.",
+    "Neu: Derselbe Ablauf auch auf der Einstellungsseite («Programmdatei auf dem PC ersetzen …»).",
+    "Neu: Auf der Einstellungsseite zeigt «Programm-Update» die laufende Version mit Datum, die Programmdatei auf dem PC und wann zuletzt geprüft wurde.",
+    "Korrektur: Nach einem Update läuft die neue Version zuverlässig bei jedem Start weiter, auch über die bisherige Desktop-Verknüpfung.",
+    "Korrektur: Die im Browser gesicherte Kopie einer neuen Version entspricht jetzt exakt der veröffentlichten Programmdatei (keine Überreste der Vorgängerversion).",
+    "Korrektur: Wurde die Programmdatei ersetzt, startet das Tool beim nächsten Mal sofort direkt aus dieser Datei (ohne Umweg über die im Browser gesicherte Kopie)."
   ]
 }

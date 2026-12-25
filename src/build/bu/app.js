@@ -26,6 +26,8 @@ function zbCount(){return db.e.length+' Ereignisse'}
 const EKEYS_SORT=[e=>e.id,e=>e.datum||'',e=>e.art||'',e=>(e.person||'').toLowerCase(),e=>e.objekt||'',e=>e.dienst||'',e=>isOpen(e)?statusRank(e.status):0,e=>e.adatum||'',e=>e.bearbeiter||'']
 function go(k,f=''){
 closeSidebar()
+if(typeof zbSetNav==='function')zbSetNav(k)
+if(k==='s'){tab=k;filter='';renderNav();$('#crumb').textContent='Einstellungen';$('.export').innerHTML=icon('d')+'Export';$('#app').innerHTML='<div class="section-title"><div><div class="eyebrow">System</div><h1>Einstellungen</h1><p>Excel-Datei, Programm-Update und Hinweise – für beide Module gleich.</p></div></div><div id="zbSetPage"></div>';if(typeof zbRenderSettings==='function')zbRenderSettings();return}
 tab=k;filter=f
 const a=k!=='l'
 const meta2={u:['Ereignisprotokoll','Übersicht','Berufsunfälle und Beinaheereignisse im Überblick – auf Basis deiner Excel-Vorlage.'],e:['Ereignisprotokoll','Alle Ereignisse','Erfasste Berufsunfälle, Beinaheereignisse und deren Bearbeitung durch die SiBe.'],o:['Ereignisprotokoll','Offene Fälle','Ereignisse, die noch bearbeitet oder abgeschlossen werden müssen.'],l:['Grundlagen','Verweislisten','Auswahllisten für Erfasser, Objekte, Dienstbereiche und Status. Sie werden mit dem Export in die Excel-Datei übernommen.']}[k]
